@@ -153,7 +153,11 @@ class FlociAzContainer(FlociBaseContainer):
         "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
     )
     TLS_CERT_PATH = CONTRACT_TLS_CERT_PATH
-    """Kept for compatibility; :meth:`get_tls_certificate` reads the descriptor's paths."""
+    """Deprecated and no longer read: overriding it changes nothing.
+
+    :meth:`get_tls_certificate` uses ``control_plane_paths().tls_cert``, the contract path or
+    the image's legacy one.
+    """
 
     def __init__(self, image: str = f"{DEFAULT_IMAGE}:{DEFAULT_TAG}", **kwargs: Any) -> None:
         super().__init__(image, **kwargs)

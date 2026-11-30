@@ -100,7 +100,11 @@ class FlociGcpContainer(FlociBaseContainer):
     PORT = 4588
     DEFAULT_PROJECT_ID = "floci-local"
     TLS_CERT_PATH = CONTRACT_TLS_CERT_PATH
-    """Kept for compatibility; :meth:`get_tls_certificate` reads the descriptor's paths."""
+    """Deprecated and no longer read: overriding it changes nothing.
+
+    :meth:`get_tls_certificate` uses ``control_plane_paths().tls_cert``, the contract path or
+    the image's legacy one. It was ``/_floci-gcp/tls-cert`` before the ``/_floci`` contract.
+    """
 
     def __init__(self, image: str = f"{DEFAULT_IMAGE}:{DEFAULT_TAG}", **kwargs: Any) -> None:
         super().__init__(image, **kwargs)

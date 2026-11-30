@@ -573,14 +573,15 @@ Every container talks to the emulator's control plane under `/_floci`, the same 
 | TLS certificate | `GET /_floci/tls-cert` | `get_tls_certificate()` |
 
 Older emulator images, released before this contract (before floci 2.6.0, floci-az 0.18.0, floci-gcp 0.14.0
-and floci-oci 0.7.0), keep working. On GCP and OCI, `start()` notices one because `/_floci/health` answers
-404, and the container then uses that image's own paths for the rest of its life. Older AWS and Azure images
+and floci-oci 0.7.0), keep working. On OCI images before 0.7.0, `get_tls_certificate()` raises, since they had
+no certificate endpoint. On GCP and OCI, `start()` notices an older image because `/_floci/health` answers 404,
+and the container then uses that image's own paths for the rest of its life. Older AWS and Azure images
 already serve `/_floci/health`, so there a 404 on the reset or certificate path is retried on the older path
 (`/_admin/reset` on Azure, `/_floci/ca.pem` on AWS, the latter only with TLS enabled), and the path that
 answers is kept. On AWS without TLS enabled `get_tls_certificate()` raises at once. A failed `reset()` raises
-`floci.core.StateResetError`, an `urllib.error.HTTPError`. On those images `get_tls_certificate()` raises on OCI, which had no certificate endpoint yet. A container
-pointed at a different emulator than it expects fails to start with a message such as `port 4566 answered as
-floci-az, expected floci (aws)`.
+`floci.core.StateResetError`, an `urllib.error.HTTPError` that carries the emulator's status, headers and
+body (`read()`). A container pointed at a different emulator than it expects fails to start with a message
+such as `port 4566 answered as floci-az, expected floci (aws)`.
 
 #### Module layout
 

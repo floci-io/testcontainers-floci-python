@@ -19,7 +19,7 @@ from floci.aws import FlociContainer
 from floci.aws.config import TlsConfig as AwsTlsConfig
 from floci.az import FlociAzContainer
 from floci.az.config import TlsConfig as AzTlsConfig
-from floci.core import CloudDescriptor, FlociBaseContainer
+from floci.core import CloudDescriptor, FlociBaseContainer, StateResetError
 from floci.gcp import FlociGcpContainer
 from floci.gcp.config import TlsConfig as GcpTlsConfig
 from floci.oci import FlociOciContainer
@@ -344,6 +344,70 @@ def test_a_legacy_path_answering_404_is_not_kept(
         "/_floci/state/reset",
         "/_admin/reset",
     ]
+
+
+def test_a_failed_reset_keeps_the_emulators_answer(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (200, up("oci")))
+    stub.on("POST", "/_floci/state/reset", (500, {"error": "reset failed: storage locked"}))
+    c = FlociOciContainer()
+    attach(c, stub, monkeypatch)
+    wait(c)
+
+    with pytest.raises(urllib.error.HTTPError) as failed:
+        c.reset()
+
+    assert isinstance(failed.value, StateResetError)
+    assert str(failed.value) == "state reset failed with HTTP 500"
+    assert failed.value.code == 500
+    assert failed.value.headers["Content-Type"] == "application/json"
+    assert json.loads(failed.value.read()) == {"error": "reset failed: storage locked"}
+
+
+def test_a_failed_legacy_reset_keeps_the_legacy_answer(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (200, up("az")))
+    stub.on("POST", "/_admin/reset", (500, "admin reset failed"))
+    c = FlociAzContainer()
+    attach(c, stub, monkeypatch)
+    wait(c)
+
+    with pytest.raises(StateResetError) as failed:
+        c.reset()
+
+    assert failed.value.code == 500
+    assert failed.value.url.endswith("/_admin/reset")
+    assert failed.value.read() == b"admin reset failed"
+
+
+@pytest.mark.parametrize("cloud", ["aws", "az"])
+def test_a_404_on_shared_health_does_not_mark_legacy(
+    cloud: str, stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Older aws and az serve /_floci/health too, so a 404 there says nothing about the image.
+    stub.on("GET", "/_floci/health", (404, None), (200, up(cloud)))
+    c = CONTAINERS[cloud]()
+    attach(c, stub, monkeypatch)
+
+    wait(c)
+
+    assert not c.uses_legacy_control_plane()
+    assert stub.paths() == ["/_floci/health", "/_floci/health"]
+
+
+def test_a_404_on_aws_health_keeps_the_tls_off_guard(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (404, None), (200, up("aws")))
+    c = FlociContainer()
+    attach(c, stub, monkeypatch)
+    wait(c)
+
+    with pytest.raises(RuntimeError, match=r"TLS is not enabled"):
+        c.get_tls_certificate()
+    assert stub.paths() == ["/_floci/health", "/_floci/health"]
 
 
 def test_gcp_and_oci_never_fall_back_per_path(stub: Stub, monkeypatch: pytest.MonkeyPatch) -> None:
