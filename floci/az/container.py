@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import urllib.error
-import urllib.request
 from typing import Any
 
 from floci.az.config.services import (
@@ -39,7 +37,16 @@ from floci.az.config.services import (
     VmConfig,
 )
 from floci.az.config.top_level import TlsConfig
-from floci.core import CloudDescriptor, FlociBaseContainer, Setting, SocketService
+from floci.core import (
+    CONTRACT_HEALTH_PATH,
+    CONTRACT_RESET_PATH,
+    CONTRACT_TLS_CERT_PATH,
+    CloudDescriptor,
+    ControlPlanePaths,
+    FlociBaseContainer,
+    Setting,
+    SocketService,
+)
 
 DEFAULT_IMAGE = "floci/floci-az"
 DEFAULT_TAG = "latest"
@@ -84,8 +91,8 @@ AZ = CloudDescriptor(
     image=DEFAULT_IMAGE,
     port=4577,
     env_prefix="FLOCI_AZ_",
-    health_path="/_floci/health",
-    reset_path="/_admin/reset",
+    health_path=CONTRACT_HEALTH_PATH,
+    reset_path=CONTRACT_RESET_PATH,
     log_level_env="QUARKUS_LOG_CATEGORY__IO_FLOCI_AZ__LEVEL",
     # Services that spawn sibling containers, mirroring requiresDockerSocket() in the Java module.
     socket_services=(
@@ -111,6 +118,14 @@ AZ = CloudDescriptor(
         # The extra HTTPS port defaults to 443, which an unprivileged container cannot bind.
         "FLOCI_AZ_TLS_HTTPS_PORT": "0",
     },
+    # Images before 0.18.0 serve the same health and certificate, reset only at /_admin/reset
+    # (answering 204), and no init.
+    legacy=ControlPlanePaths(
+        health=CONTRACT_HEALTH_PATH,
+        reset="/_admin/reset",
+        tls_cert=CONTRACT_TLS_CERT_PATH,
+        init=None,
+    ),
 )
 
 
@@ -137,7 +152,8 @@ class FlociAzContainer(FlociBaseContainer):
     DEFAULT_ACCOUNT_KEY = (
         "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
     )
-    TLS_CERT_PATH = "/_floci/tls-cert"
+    TLS_CERT_PATH = CONTRACT_TLS_CERT_PATH
+    """Kept for compatibility; :meth:`get_tls_certificate` reads the descriptor's paths."""
 
     def __init__(self, image: str = f"{DEFAULT_IMAGE}:{DEFAULT_TAG}", **kwargs: Any) -> None:
         super().__init__(image, **kwargs)
@@ -149,19 +165,6 @@ class FlociAzContainer(FlociBaseContainer):
     def get_https_endpoint(self) -> str:
         """HTTPS base URL, on the same port; it answers once TLS is enabled (:class:`TlsConfig`)."""
         return "https" + self.get_endpoint()[len("http") :]
-
-    def get_tls_certificate(self) -> str:
-        """The PEM certificate clients must trust for :meth:`get_https_endpoint`.
-
-        Raises ``RuntimeError`` when the emulator has none, i.e. TLS is not enabled.
-        """
-        url = self.get_endpoint() + self.TLS_CERT_PATH
-        try:
-            with urllib.request.urlopen(url, timeout=30) as resp:
-                body: bytes = resp.read()
-        except urllib.error.HTTPError as exc:
-            raise RuntimeError(f"TLS certificate not available (HTTP {exc.code})") from exc
-        return body.decode()
 
     def get_subscription_id(self) -> str:
         """The subscription that always exists in the emulator."""

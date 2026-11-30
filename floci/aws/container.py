@@ -52,7 +52,16 @@ from floci.aws.config.services import (
     TransferFamilyConfig,
 )
 from floci.aws.config.top_level import StorageConfig, TlsConfig
-from floci.core import CloudDescriptor, FlociBaseContainer, HostSetting, SocketService
+from floci.core import (
+    CONTRACT_HEALTH_PATH,
+    CONTRACT_INIT_PATH,
+    CONTRACT_RESET_PATH,
+    CloudDescriptor,
+    ControlPlanePaths,
+    FlociBaseContainer,
+    HostSetting,
+    SocketService,
+)
 
 DEFAULT_IMAGE = "floci/floci"
 DEFAULT_TAG = "latest"
@@ -62,8 +71,8 @@ AWS = CloudDescriptor(
     image=DEFAULT_IMAGE,
     port=4566,
     env_prefix="FLOCI_",
-    health_path="/_floci/health",
-    reset_path="/_floci/state/reset",
+    health_path=CONTRACT_HEALTH_PATH,
+    reset_path=CONTRACT_RESET_PATH,
     log_level_env="QUARKUS_LOG_CATEGORY__IO_GITHUB_HECTORVENT__LEVEL",
     # Services that spawn sibling containers, mirroring requiresDockerSocket() in the Java module.
     socket_services=(
@@ -82,6 +91,14 @@ AWS = CloudDescriptor(
     ),
     # RDS clients connect to the endpoint the API returns, so it must be reachable from the host.
     host_settings=(HostSetting("RDS", "ENDPOINT_HOST"),),
+    # Images before 2.6.0 serve the same health, init and reset, but the certificate only as
+    # the CA bundle.
+    legacy=ControlPlanePaths(
+        health=CONTRACT_HEALTH_PATH,
+        reset=CONTRACT_RESET_PATH,
+        tls_cert="/_floci/ca.pem",
+        init=CONTRACT_INIT_PATH,
+    ),
 )
 
 

@@ -44,6 +44,32 @@ class HostSetting:
 NAMESPACE_LABEL = "floci_namespace"
 """Label every Floci emulator puts on the siblings it spawns, holding its namespace."""
 
+CONTRACT_HEALTH_PATH = "/_floci/health"
+"""Health of the Floci control-plane contract, the same on every cloud."""
+
+CONTRACT_INIT_PATH = "/_floci/init"
+"""Hook-aware readiness of the contract (``completed.ready``)."""
+
+CONTRACT_RESET_PATH = "/_floci/state/reset"
+"""State reset of the contract (POST, any 2xx)."""
+
+CONTRACT_TLS_CERT_PATH = "/_floci/tls-cert"
+"""The PEM certificate to trust for HTTPS, in the contract."""
+
+
+@dataclass(frozen=True)
+class ControlPlanePaths:
+    """The control-plane paths one generation of an emulator serves.
+
+    ``None`` means that generation has no such endpoint (e.g. older floci-oci has no TLS
+    certificate endpoint, older floci-az no ``init``).
+    """
+
+    health: str
+    reset: str | None = None
+    tls_cert: str | None = None
+    init: str | None = None
+
 
 @dataclass(frozen=True)
 class CloudDescriptor:
@@ -66,7 +92,7 @@ class CloudDescriptor:
     """Prefix of every setting, e.g. ``FLOCI_`` or ``FLOCI_AZ_``."""
 
     health_path: str
-    """HTTP path that answers 200 once the emulator is ready."""
+    """HTTP path that answers 200 once the emulator is ready (the contract's ``/_floci/health``)."""
 
     reset_path: str | None
     """HTTP path that wipes all emulator state on POST, or ``None`` if the cloud has none."""
@@ -85,6 +111,43 @@ class CloudDescriptor:
 
     Last, so it does not shift the positions of the fields before it.
     """
+
+    tls_cert_path: str | None = CONTRACT_TLS_CERT_PATH
+    """HTTP path serving the PEM certificate to trust for HTTPS, or ``None`` if there is none."""
+
+    init_path: str | None = CONTRACT_INIT_PATH
+    """HTTP path of hook-aware readiness, or ``None``; readiness itself waits on health."""
+
+    legacy: ControlPlanePaths | None = None
+    """The paths of images older than the ``/_floci`` contract, or ``None`` if there are none.
+
+    The container switches to them for its whole life when the contract health path answers
+    404. Older aws and az images serve ``/_floci/health`` too, so where ``health`` equals
+    :attr:`health_path` the choice is made per path instead: a 404 on a contract path retries
+    its legacy entry, kept if that answers something other than 404. Deleting this one field
+    per cloud removes the fallback.
+    """
+
+    @property
+    def contract(self) -> ControlPlanePaths:
+        """The paths of the ``/_floci`` control-plane contract."""
+        return ControlPlanePaths(
+            health=self.health_path,
+            reset=self.reset_path,
+            tls_cert=self.tls_cert_path,
+            init=self.init_path,
+        )
+
+    def control_plane(self, legacy: bool) -> ControlPlanePaths:
+        """The contract paths, or the legacy ones when ``legacy`` and the cloud has them."""
+        if legacy and self.legacy is not None:
+            return self.legacy
+        return self.contract
+
+    @property
+    def emulator_name(self) -> str:
+        """How the emulator calls itself: ``floci`` for aws, ``floci-<cloud>`` otherwise."""
+        return emulator_name(self.name)
 
     @property
     def network_env(self) -> str:
@@ -136,3 +199,8 @@ class CloudDescriptor:
             return env.get(self.service_env(token, setting))
 
         return read
+
+
+def emulator_name(cloud: str) -> str:
+    """The emulator answering as ``cloud`` in its health body: ``floci`` or ``floci-<cloud>``."""
+    return "floci" if cloud == "aws" else f"floci-{cloud}"

@@ -2,6 +2,18 @@
 # (tests/images.py) and CI pulls every line, so each tag is declared once.
 # One image:tag per line; '#' comments and blank lines are ignored. The library
 # defaults stay the floating latest tag of each image.
+#
+# Two sets, in this order: tests/images.py takes an emulator's first line as its contract
+# image and its second as its pre-contract image.
+
+# Contract images: the first releases serving the /_floci control plane. The full integration suite runs on these.
+floci/floci:2.6.0
+floci/floci-az:0.18.0
+floci/floci-gcp:0.14.0
+floci/floci-oci:0.7.0
+
+# Pre-contract images, older than /_floci: tests/test_control_plane.py runs the legacy-path
+# fallback (start, ready, reset, TLS certificate) on these.
 floci/floci:2.3.0
 floci/floci-az:0.15.0
 floci/floci-gcp:0.11.0

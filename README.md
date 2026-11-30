@@ -560,7 +560,27 @@ variable is `FLOCI_OCI_DOCKER_RESOURCE_NAMESPACE`.
 #### Resetting state
 
 `reset()` wipes all emulator state (buckets, queues, tables, …) without restarting the container, which is
-handy when one container is shared across tests.
+handy when one container is shared across tests. It works on all four clouds.
+
+#### Control plane
+
+Every container talks to the emulator's control plane under `/_floci`, the same paths on every cloud:
+
+| Purpose | Path | Used by |
+|---|---|---|
+| Health / readiness | `GET /_floci/health` | `start()` waits for a 200 |
+| State reset | `POST /_floci/state/reset` | `reset()` (any 2xx is success) |
+| TLS certificate | `GET /_floci/tls-cert` | `get_tls_certificate()` |
+
+Older emulator images, released before this contract (before floci 2.6.0, floci-az 0.18.0, floci-gcp 0.14.0
+and floci-oci 0.7.0), keep working. On GCP and OCI, `start()` notices one because `/_floci/health` answers
+404, and the container then uses that image's own paths for the rest of its life. Older AWS and Azure images
+already serve `/_floci/health`, so there a 404 on the reset or certificate path is retried on the older path
+(`/_admin/reset` on Azure, `/_floci/ca.pem` on AWS, the latter only with TLS enabled), and the path that
+answers is kept. On AWS without TLS enabled `get_tls_certificate()` raises at once. A failed `reset()` raises
+`floci.core.StateResetError`, an `urllib.error.HTTPError`. On those images `get_tls_certificate()` raises on OCI, which had no certificate endpoint yet. A container
+pointed at a different emulator than it expects fails to start with a message such as `port 4566 answered as
+floci-az, expected floci (aws)`.
 
 #### Module layout
 
@@ -581,6 +601,7 @@ floci.oci.config import ObjectStorageConfig`). All are built on `floci.core`.
 | `get_secret_key()` | Secret key (`"test"` by default) |
 | `get_account_id()` | AWS account ID (`"000000000000"` by default) |
 | `get_availability_zone()` | Default availability zone (`"us-east-1a"` by default) |
+| `get_tls_certificate()` | PEM certificate to trust for HTTPS once TLS is enabled |
 | `get_dedicated_network_name()` | Name of the dedicated Docker network, or `None` |
 
 `FlociAzContainer` shares the core methods above (`with_log_level`, `with_dedicated_network`, `with_docker_socket`,
@@ -631,6 +652,7 @@ read them.
 | `get_config()` | Config dict for the OCI Python SDK, with the key inline as `key_content` |
 | `get_config_file_contents(key_file, profile="DEFAULT")` | One profile of an OCI config file, naming the key at `key_file` |
 | `get_https_endpoint()` | `https://host:port`, the same port; answers once TLS is enabled with `TlsConfig(enabled=True)` |
+| `get_tls_certificate()` | PEM certificate to trust for the HTTPS endpoint (floci-oci 0.7.0 and later) |
 
 ## Docker image tags
 

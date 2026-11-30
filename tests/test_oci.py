@@ -68,8 +68,14 @@ def test_descriptor() -> None:
     assert OCI.image == "floci/floci-oci"
     assert OCI.port == 4599
     assert OCI.env_prefix == "FLOCI_OCI_"
-    assert OCI.health_path == "/_floci-oci/health"
-    assert OCI.reset_path == "/_floci-oci/state/reset"
+    assert OCI.health_path == "/_floci/health"
+    assert OCI.reset_path == "/_floci/state/reset"
+    assert OCI.tls_cert_path == "/_floci/tls-cert"
+    assert OCI.legacy is not None
+    assert OCI.legacy.health == "/_floci-oci/health"
+    assert OCI.legacy.reset == "/_floci-oci/state/reset"
+    assert OCI.legacy.tls_cert is None
+    assert OCI.legacy.init == "/_floci-oci/init"
     assert OCI.log_level_env == "QUARKUS_LOG_CATEGORY__IO_FLOCI_OCI__LEVEL"
     assert OCI.network_env == "FLOCI_OCI_SERVICES_DOCKER_NETWORK"
     assert OCI.resource_namespace_env == "FLOCI_OCI_DOCKER_RESOURCE_NAMESPACE"
@@ -431,7 +437,7 @@ def bucket_names(client: Any, floci: FlociOciContainer) -> list[str]:
 @pytest.mark.integration
 def test_container_starts_and_is_healthy(floci: FlociOciContainer) -> None:
     assert floci.get_endpoint().startswith("http://")
-    with urllib.request.urlopen(floci.get_endpoint() + "/_floci-oci/health", timeout=5) as resp:
+    with urllib.request.urlopen(floci.get_endpoint() + "/_floci/health", timeout=5) as resp:
         assert resp.status == 200
 
 
@@ -505,13 +511,9 @@ def test_the_emulator_reads_the_tenancy_from_the_signature(floci: FlociOciContai
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(
-    strict=True,
-    raises=TimeoutError,
-    reason="floci-oci 0.4.2: with auth.require-signature the paths meant to be exempt "
-    "(/health, /_floci-oci/*, /p/*) answer 401 too, so the container never reports ready",
-)
 def test_credentials_pass_when_the_emulator_requires_a_signature() -> None:
+    # floci-oci 0.4.2 answered 401 on the exempt paths too, so the container never got ready;
+    # the contract image (0.7.0) exempts /_floci/*.
     class QuickToGiveUp(FlociOciContainer):
         STARTUP_TIMEOUT = 15  # the emulator is up in well under a second
 
@@ -528,8 +530,9 @@ def test_credentials_pass_when_the_emulator_requires_a_signature() -> None:
 def test_https_answers_as_soon_as_a_tls_container_has_started() -> None:
     # The port answers plain HTTP before it completes TLS handshakes; start() must cover both.
     with FlociOciContainer(OCI_TEST_IMAGE).with_tls_config(TlsConfig(enabled=True)) as floci:
-        health = floci.get_https_endpoint() + "/_floci-oci/health"
+        health = floci.get_https_endpoint() + "/_floci/health"
         assert https_status(health) == 200
+        assert https_status(health, floci.get_tls_certificate()) == 200
 
 
 @pytest.mark.integration

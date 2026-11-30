@@ -64,7 +64,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --extra dev
 
-      - name: Pull pinned images
+      # Both sets: the contract images run the full suite, the pre-contract ones the
+      # legacy-path fallback in tests/test_control_plane.py.
+      - name: Pull pinned images (contract and pre-contract)
         run: grep -v '^\s*\(#\|$\)' .github/docker-images.txt | xargs -n1 docker pull
 
       - name: Run integration tests
