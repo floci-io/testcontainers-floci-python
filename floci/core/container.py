@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import email.message
+import io
+import json
 import ssl
 import time
 import urllib.error
@@ -14,9 +17,9 @@ from testcontainers.core.container import DockerContainer
 from testcontainers.core.docker_client import DockerClient
 from testcontainers.core.network import Network
 from testcontainers.core.utils import setup_logger
-from testcontainers.core.wait_strategies import HttpWaitStrategy
+from testcontainers.core.waiting_utils import WaitStrategy, WaitStrategyTarget
 
-from floci.core.descriptor import NAMESPACE_LABEL, CloudDescriptor
+from floci.core.descriptor import NAMESPACE_LABEL, CloudDescriptor, ControlPlanePaths, emulator_name
 
 logger = setup_logger(__name__)
 
@@ -41,7 +44,12 @@ class FlociBaseContainer(DockerContainer):
     """A Floci emulator container, configured by its cloud's :class:`CloudDescriptor`.
 
     Owns what every cloud shares: readiness on the health path, Docker socket detection,
-    a dedicated network, a unique resource namespace, log level, reset and the endpoint.
+    a dedicated network, a unique resource namespace, log level, reset, the TLS certificate
+    and the endpoint.
+
+    Every control-plane call goes to the ``/_floci`` contract. An image older than the
+    contract is detected once, by the readiness wait, and the container then uses its cloud's
+    legacy paths (:attr:`CloudDescriptor.legacy`) for the rest of its life.
     """
 
     DESCRIPTOR: ClassVar[CloudDescriptor]
@@ -55,6 +63,10 @@ class FlociBaseContainer(DockerContainer):
         super().__init__(image=image or f"{d.image}:latest", **kwargs)
         self._dedicated_network: str | None = None
         self._docker_socket: bool | None = None
+        # Whether the image predates the /_floci contract; None until a health answer decides.
+        self._legacy_control_plane: bool | None = None
+        # Per-path choices where health cannot tell the generations apart (aws, az).
+        self._path_choices: dict[str, str] = {}
         self.with_exposed_ports(d.port)
         for key, value in d.default_env.items():
             self.with_env(key, value)
@@ -67,15 +79,12 @@ class FlociBaseContainer(DockerContainer):
     # ------------------------------------------------------------------
 
     def start(self: _C) -> _C:
-        d = self.DESCRIPTOR
         if self.needs_docker_socket():
             self.with_volume_mapping(DOCKER_SOCKET, DOCKER_SOCKET, "rw")
         self._set_host_settings()
-        self.waiting_for(
-            HttpWaitStrategy(d.port, d.health_path)
-            .for_status_code(200)
-            .with_startup_timeout(self.STARTUP_TIMEOUT)
-        )
+        self._legacy_control_plane = None
+        self._path_choices = {}
+        self.waiting_for(_ControlPlaneWait(self).with_startup_timeout(self.STARTUP_TIMEOUT))
         super().start()
         if self.needs_https_wait():
             self._wait_for_https()
@@ -92,8 +101,7 @@ class FlociBaseContainer(DockerContainer):
 
     def _wait_for_https(self) -> None:
         """Poll the health path over HTTPS until it answers 200; the certificate is not checked."""
-        d = self.DESCRIPTOR
-        url = "https" + self.get_endpoint()[len("http") :] + d.health_path
+        url = "https" + self.get_endpoint()[len("http") :] + self.control_plane_paths().health
         context = ssl.create_default_context()
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE
@@ -151,14 +159,195 @@ class FlociBaseContainer(DockerContainer):
             self.with_env(key, host)
 
     def reset(self) -> None:
-        """Wipe all emulator state (buckets, queues, tables, ...) without restarting."""
-        path = self.DESCRIPTOR.reset_path
-        if path is None:
+        """Wipe all emulator state (buckets, queues, tables, ...) without restarting.
+
+        Any 2xx is success: the contract answers 200, older floci-az images 204.
+        """
+        if self.control_plane_paths().reset is None:
             raise NotImplementedError(f"the {self.DESCRIPTOR.name} emulator has no state reset")
-        request = urllib.request.Request(self.get_endpoint() + path, method="POST")
-        with urllib.request.urlopen(request, timeout=30) as resp:
-            if not 200 <= resp.status < 300:
-                raise RuntimeError(f"state reset failed with HTTP {resp.status}")
+        status, body, url, headers = self._control_call("reset", "POST")
+        if not 200 <= status < 300:
+            raise StateResetError(url, status, body, headers)
+
+    def get_tls_certificate(self) -> str:
+        """The PEM certificate clients must trust for the HTTPS endpoint.
+
+        Raises ``RuntimeError`` when the emulator has none: TLS is not enabled, or the image
+        predates the certificate endpoint (floci-oci before the ``/_floci`` contract).
+        """
+        if self._tls_cert_falls_back() and not self.DESCRIPTOR.tls_enabled(self.env):
+            # Older aws serves the CA at ca.pem even with TLS off; without TLS there is no
+            # HTTPS endpoint to trust, so do not ask (as the Java module does).
+            raise RuntimeError("TLS certificate not available: TLS is not enabled")
+        if self.control_plane_paths().tls_cert is None:
+            raise RuntimeError(
+                f"TLS certificate not available: this {self.DESCRIPTOR.emulator_name} image "
+                "has no certificate endpoint"
+            )
+        status, body, _, _ = self._control_call("tls_cert", "GET")
+        if status != 200:
+            raise RuntimeError(f"TLS certificate not available (HTTP {status})")
+        return body.decode()
+
+    # ------------------------------------------------------------------
+    # Control plane
+    # ------------------------------------------------------------------
+
+    def uses_legacy_control_plane(self) -> bool:
+        """Whether the running image predates the ``/_floci`` contract (decided once per start)."""
+        if self._legacy_control_plane is None:
+            self._detect_control_plane()
+        return bool(self._legacy_control_plane)
+
+    def control_plane_paths(self) -> ControlPlanePaths:
+        """The control-plane paths this container calls: the contract, or its cloud's legacy."""
+        return self.DESCRIPTOR.control_plane(self.uses_legacy_control_plane())
+
+    def _detect_control_plane(self) -> None:
+        """Decide contract or legacy with one health request, when no wait has decided it.
+
+        Only an answer decides; with no answer the call goes to the contract and the next
+        control call asks again.
+        """
+        status, body = _get(self.get_endpoint() + self.DESCRIPTOR.health_path)
+        self._observe_health(status, body)
+        if status is not None and self._legacy_control_plane is None:
+            self._legacy_control_plane = False
+
+    def _control_call(
+        self, purpose: str, method: str
+    ) -> tuple[int, bytes, str, email.message.Message]:
+        """Call one control path (``reset`` or ``tls_cert``): its status, body, URL and headers.
+
+        On a cloud whose older images serve the contract health path too (aws, az), health
+        cannot tell the generations apart, so the choice is made per path: a 404 on the
+        contract path retries the path's legacy entry, which is kept only if it answers
+        something other than 404. The choice is recorded once per container for that path.
+        404 bodies are never read for this.
+        """
+        d = self.DESCRIPTOR
+        path = self._path_choices.get(purpose) or getattr(self.control_plane_paths(), purpose)
+        url = self.get_endpoint() + path
+        status, body, headers = _request(url, method)
+        if purpose in self._path_choices or not self._per_path_fallback():
+            return status, body, url, headers
+        legacy_path = getattr(d.legacy, purpose, None)
+        if status != 404:
+            self._path_choices[purpose] = path
+        elif legacy_path is not None and legacy_path != path:
+            legacy_url = self.get_endpoint() + legacy_path
+            legacy_status, legacy_body, legacy_headers = _request(legacy_url, method)
+            if legacy_status != 404:
+                logger.info(
+                    "%s answered 404 on %s: an image older than the /_floci contract, using %s",
+                    d.emulator_name,
+                    path,
+                    legacy_path,
+                )
+                self._path_choices[purpose] = legacy_path
+                return legacy_status, legacy_body, legacy_url, legacy_headers
+        return status, body, url, headers
+
+    def _tls_cert_falls_back(self) -> bool:
+        """Whether the TLS certificate path falls back per path (aws: to ``/_floci/ca.pem``)."""
+        d = self.DESCRIPTOR
+        return (
+            self._per_path_fallback()
+            and d.legacy is not None
+            and d.legacy.tls_cert not in (None, d.tls_cert_path)
+        )
+
+    def _per_path_fallback(self) -> bool:
+        """Whether legacy paths are chosen per path: the cloud's older health is the contract's."""
+        d = self.DESCRIPTOR
+        return (
+            d.legacy is not None
+            and d.legacy.health == d.health_path
+            and not self._legacy_control_plane
+        )
+
+    def _observe_health(self, status: int | None, body: bytes) -> bool:
+        """Record what a health answer says about the image; ``True`` once it is ready.
+
+        A 404 from the contract path marks an image older than the contract where the cloud's
+        legacy health path differs (gcp, oci), and so does a 503
+        without a Floci ``status`` when the legacy health path answers. Any other answer means
+        the contract; a 503 ``DOWN``, a 401 or no answer while the container starts mean
+        not ready yet, and no answer decides nothing. A 404 from the legacy path
+        keeps the wait retrying there, and so does a 404 where older images serve the contract
+        health path too (aws, az): it says nothing about the generation. A ``cloud`` naming
+        another emulator fails at once.
+        """
+        d = self.DESCRIPTOR
+        if status == 404:
+            if (
+                self._legacy_control_plane is None
+                and d.legacy is not None
+                and d.legacy.health != d.health_path
+            ):
+                logger.info(
+                    "%s answered 404 on %s: an image older than the /_floci contract, "
+                    "using its legacy paths",
+                    d.emulator_name,
+                    d.health_path,
+                )
+                self._legacy_control_plane = True
+            return False
+        if status is None:
+            return False
+        if status == 503 and self._legacy_control_plane is None and not _is_floci_status(body):
+            self._check_legacy_health()
+            return False
+        cloud = _health_cloud(body)
+        if cloud is not None and cloud != d.name:
+            raise RuntimeError(
+                f"port {d.port} answered as {emulator_name(cloud)}, "
+                f"expected {d.emulator_name} ({d.name})"
+            )
+        if status != 200:
+            return False
+        if self._legacy_control_plane is None:
+            self._legacy_control_plane = False
+        return True
+
+    def _check_legacy_health(self) -> None:
+        """A 503 without a Floci ``status`` settles nothing: ask the legacy health path.
+
+        An older gcp with GCS disabled answers ``/_floci/health`` with a Google 503. Where the
+        legacy health path differs (gcp, oci) and answers something other than 404, the image
+        predates the contract and the container switches to its legacy paths.
+        """
+        d = self.DESCRIPTOR
+        if d.legacy is None or d.legacy.health == d.health_path:
+            return
+        status, _ = _get(self.get_endpoint() + d.legacy.health)
+        if status is not None and status != 404:
+            logger.info(
+                "%s answered %s with a non-Floci 503 and %s with %s: an image older than the "
+                "/_floci contract, using its legacy paths",
+                d.emulator_name,
+                d.health_path,
+                d.legacy.health,
+                status,
+            )
+            self._legacy_control_plane = True
+
+    def _wait_for_control_plane(self, timeout: float, poll_interval: float) -> None:
+        """Poll health until it answers 200, detecting a pre-contract image on the way."""
+        deadline = time.monotonic() + timeout
+        while True:
+            path = self.DESCRIPTOR.control_plane(bool(self._legacy_control_plane)).health
+            url = self.get_endpoint() + path
+            status, body = _get(url)
+            if self._observe_health(status, body):
+                return
+            if time.monotonic() >= deadline:
+                last = "no answer" if status is None else f"HTTP {status}"
+                raise TimeoutError(
+                    f"{self.DESCRIPTOR.emulator_name} not ready within {timeout:g} seconds: "
+                    f"{url} ({last})"
+                )
+            time.sleep(poll_interval)
 
     # ------------------------------------------------------------------
     # Connection
@@ -246,6 +435,89 @@ class FlociBaseContainer(DockerContainer):
         """Set the emulator log level (e.g. DEBUG, INFO, WARN, ERROR)."""
         self.with_env(self.DESCRIPTOR.log_level_env, level)
         return self
+
+
+class _ControlPlaneWait(WaitStrategy):
+    """The readiness wait of every Floci container: health on the contract, with fallback."""
+
+    def __init__(self, container: FlociBaseContainer) -> None:
+        super().__init__()
+        self._container = container
+
+    def wait_until_ready(self, container: WaitStrategyTarget) -> None:
+        self._container._wait_for_control_plane(self._startup_timeout, self._poll_interval)
+
+
+def _request(
+    url: str, method: str = "GET", timeout: float = 30
+) -> tuple[int, bytes, email.message.Message]:
+    """One request: status, body and headers of any HTTP answer; no answer raises ``URLError``."""
+    request = urllib.request.Request(url, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as resp:
+            status: int = resp.status
+            return status, resp.read(), resp.headers
+    except urllib.error.HTTPError as exc:
+        headers = exc.headers if exc.headers is not None else email.message.Message()
+        try:
+            return exc.code, exc.read(), headers
+        except OSError:
+            return exc.code, b"", headers
+
+
+def _get(url: str) -> tuple[int | None, bytes]:
+    """GET ``url`` once: the status and body, or ``None`` and no body when nothing answered."""
+    try:
+        status, body, _ = _request(url, timeout=2)
+        return status, body
+    except (urllib.error.URLError, OSError) as exc:
+        logger.debug("health request failed: %s", exc)
+        return None, b""
+
+
+class StateResetError(urllib.error.HTTPError):
+    """A state reset answered something other than 2xx; an ``HTTPError``, as it always was.
+
+    It carries what the emulator answered: :attr:`code`, :attr:`headers`, and the body through
+    :meth:`read`, as the ``HTTPError`` raised by ``urlopen`` did.
+    """
+
+    def __init__(
+        self,
+        url: str,
+        code: int,
+        body: bytes = b"",
+        headers: email.message.Message | None = None,
+    ) -> None:
+        super().__init__(
+            url,
+            code,
+            f"state reset failed with HTTP {code}",
+            headers if headers is not None else email.message.Message(),
+            io.BytesIO(body),
+        )
+
+    def __str__(self) -> str:
+        return str(self.msg)
+
+
+def _is_floci_status(body: bytes) -> bool:
+    """Whether a health body carries a Floci ``status`` (``UP`` or ``DOWN``)."""
+    try:
+        parsed = json.loads(body)
+    except ValueError:
+        return False
+    return isinstance(parsed, dict) and parsed.get("status") in ("UP", "DOWN")
+
+
+def _health_cloud(body: bytes) -> str | None:
+    """The ``cloud`` a JSON health body names, or ``None`` (older images, or not JSON)."""
+    try:
+        parsed = json.loads(body)
+    except ValueError:
+        return None
+    cloud = parsed.get("cloud") if isinstance(parsed, dict) else None
+    return cloud if isinstance(cloud, str) else None
 
 
 def _remove_siblings(namespace: str) -> None:

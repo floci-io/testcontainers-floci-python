@@ -252,6 +252,7 @@ def test_https_wait_polls_the_health_path_until_it_answers(
         return _Response()
 
     c = FlociContainer()
+    c._legacy_control_plane = False  # decided by the HTTP wait, which runs first
     monkeypatch.setattr(c, "get_endpoint", lambda: "http://localhost:32768")
     monkeypatch.setattr("floci.core.container.urllib.request.urlopen", urlopen)
     monkeypatch.setattr("floci.core.container.time.sleep", lambda seconds: None)
@@ -271,6 +272,7 @@ def test_https_wait_gives_up_after_the_startup_timeout(monkeypatch: pytest.Monke
         STARTUP_TIMEOUT = 0
 
     c = Impatient()
+    c._legacy_control_plane = False
     monkeypatch.setattr(c, "get_endpoint", lambda: "http://localhost:32768")
     monkeypatch.setattr("floci.core.container.urllib.request.urlopen", urlopen)
 

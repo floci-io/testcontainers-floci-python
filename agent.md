@@ -15,7 +15,8 @@ floci/
   container.py         # alias of floci.aws.container
   config/              # alias of floci.aws.config
 tests/
-  images.py            # pinned test images, read from .github/docker-images.txt
+  images.py            # pinned test images (contract and pre-contract), read from .github/docker-images.txt
+  test_control_plane.py # /_floci contract + legacy fallback: stub-server unit tests, both image sets
   test_container.py    # AWS unit + integration tests
   test_core.py         # core + AWS socket detection
   test_az.py           # Azure unit + integration tests
@@ -72,6 +73,8 @@ CI runs all three on every PR. Fix lint and type errors before committing.
 - Integration tests are marked `@pytest.mark.integration` and use `with FlociContainer() as floci:` as a context manager.
 - Use `boto3` in integration tests to verify real AWS API behaviour, the Azure SDK (`azure-storage-*`) for Azure, `google-cloud-storage` or plain HTTP for GCP, and the `oci` SDK for OCI. SDKs are dev dependencies only.
 - Integration tests run on the pinned images in `.github/docker-images.txt` (`tests/images.py`), never on `latest`.
+  The file holds two sets: the contract images (first line per emulator, the full suite) and the pre-contract
+  images (second line, only the fallback tests in `tests/test_control_plane.py`).
 - Do not mock `DockerContainer` internals — test the public interface of `FlociContainer`.
 
 ## Replacing a config
@@ -84,9 +87,43 @@ CI runs all three on every PR. Fix lint and type errors before committing.
 - So a config's `apply_to` must set env vars through `with_env` on the container, never on `container.env`
   directly, or the core cannot see them.
 
+## Control plane
+
+- Every cloud calls the `/_floci` contract: health `GET /_floci/health`, reset `POST /_floci/state/reset`
+  (any 2xx), TLS certificate `GET /_floci/tls-cert`, hook-aware readiness `GET /_floci/init` (in the
+  descriptor, not used: readiness waits on health). The descriptor's `health_path`, `reset_path`,
+  `tls_cert_path` and `init_path` hold these.
+- Legacy fallback, `CloudDescriptor.legacy` (`ControlPlanePaths`), for images older than the contract:
+
+  | | aws (< 2.6.0) | az (< 0.18.0) | gcp (< 0.14.0) | oci (< 0.7.0) |
+  |---|---|---|---|---|
+  | health | same | same | `/_floci-gcp/health` | `/_floci-oci/health` |
+  | reset | same | `/_admin/reset` (204) | `/_floci-gcp/state/reset` | `/_floci-oci/state/reset` |
+  | TLS cert | `/_floci/ca.pem` | same | `/_floci-gcp/tls-cert` | none ("not available") |
+  | init | same | none | `/_floci-gcp/init` | `/_floci-oci/init` |
+
+- Detection, once per container start, in the readiness wait (`_wait_for_control_plane`): a 404 on
+  `/_floci/health` switches to the legacy paths and keeps waiting on the legacy health path (a 404 there
+  just retries). Any other answer means the contract (503 `DOWN`, 401: not ready yet); no answer decides
+  nothing. If a caller replaces the wait strategy, the first control call detects with one health request.
+- **Per-path fallback for aws and az** (same in all five modules): their older
+  images serve `/_floci/health` too, so health never 404s. Where `legacy.health == health_path`,
+  `_control_call` retries a contract path that answers 404 on its legacy entry (az reset -> `/_admin/reset`,
+  aws TLS cert -> `/_floci/ca.pem`), keeps the legacy path only if it answers non-404, and records the choice
+  per path for the container. On aws, `get_tls_certificate()` raises "TLS is not enabled" without a request
+  unless the container's env enables TLS (as Java does); only then does a 404 on `/_floci/tls-cert` fall back
+  to `/_floci/ca.pem`.
+- **503 rule:** a 503 on `/_floci/health` is a contract `DOWN` only when its JSON has `status` `UP`/`DOWN`.
+  Any other 503 (older gcp with GCS disabled answers a Google 503 there) asks the legacy health path on gcp
+  and oci and switches to legacy if that answers non-404; aws and az keep waiting.
+- A failed `reset()` raises `StateResetError`, a subclass of `urllib.error.HTTPError`, as before.
+- A health body whose `cloud` names another emulator raises at once ("port 4566 answered as floci-az,
+  expected floci (aws)"). 404 bodies are never parsed.
+- Removing the fallback later means deleting each descriptor's `legacy` and the detection in the core.
+
 ## Readiness
 
-- `FlociBaseContainer.start()` waits for 200 on the descriptor's health path over HTTP. While
+- `FlociBaseContainer.start()` waits for 200 on the contract health path over HTTP (see above). While
   `<env prefix>TLS_ENABLED` is `true` in the final env (`needs_https_wait()`), it then polls the same path over
   HTTPS with the standard library, certificate unchecked. Reason: the emulators' sniffing TLS proxy accepts
   connections before the HTTPS backend listens, so for a few hundred milliseconds after HTTP health is green TLS
@@ -153,10 +190,9 @@ CI runs all three on every PR. Fix lint and type errors before committing.
   `testcontainers-floci[oci]` extra. Nothing else in the package may import it at module level; AWS, Azure and GCP
   users must not pay for it. `with_private_key_pem(...)` is the way out without it.
 - `get_config()` (the Python SDK's dict, `key_content` inline) is specific to this language; the family helper is
-  `get_config_file_contents(key_file, profile)`. The emulator has no TLS-certificate endpoint, so there is no
-  `get_tls_certificate()` here.
-- Emulator bug in 0.4.2: with `FLOCI_OCI_AUTH_REQUIRE_SIGNATURE=true` the paths meant to be exempt (`/health`,
-  `/_floci-oci/*`, `/p/*`) answer 401 as well, so the readiness wait never passes and `reset()` is rejected. The
-  strict `xfail` test in `tests/test_oci.py` holds the evidence and starts failing once a pin fixes it: then drop
-  the marker.
+  `get_config_file_contents(key_file, profile)`. `get_tls_certificate()` comes from the core; images before
+  0.7.0 have no certificate endpoint, so there it raises "not available".
+- Fixed by the contract pin (0.7.0): with `FLOCI_OCI_AUTH_REQUIRE_SIGNATURE=true`, 0.4.2 answered 401 on the
+  paths meant to be exempt (`/health`, `/_floci-oci/*`, `/p/*`), so the readiness wait never passed. The strict
+  `xfail` that held the evidence XPASSed on 0.7.0 and was dropped; the test now runs as a normal one.
 - Adding an OCI service: as for GCP, in `floci/oci/` and `tests/test_oci.py`.

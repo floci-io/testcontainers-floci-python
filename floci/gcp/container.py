@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
-import urllib.error
-import urllib.request
 from typing import Any
 
-from floci.core import CloudDescriptor, FlociBaseContainer, Setting, SocketService
+from floci.core import (
+    CONTRACT_HEALTH_PATH,
+    CONTRACT_RESET_PATH,
+    CONTRACT_TLS_CERT_PATH,
+    CloudDescriptor,
+    ControlPlanePaths,
+    FlociBaseContainer,
+    Setting,
+    SocketService,
+)
 from floci.gcp.config.services import (
     BigQueryConfig,
     CloudFunctionsConfig,
@@ -49,8 +56,8 @@ GCP = CloudDescriptor(
     image=DEFAULT_IMAGE,
     port=4588,
     env_prefix="FLOCI_GCP_",
-    health_path="/_floci-gcp/health",
-    reset_path="/_floci-gcp/state/reset",
+    health_path=CONTRACT_HEALTH_PATH,
+    reset_path=CONTRACT_RESET_PATH,
     log_level_env="QUARKUS_LOG_CATEGORY__IO_FLOCI_GCP__LEVEL",
     # The services that start sibling containers (floci-gcp 0.10.0); each has a mock switch.
     # Cloud Functions is control plane only and starts none.
@@ -65,6 +72,13 @@ GCP = CloudDescriptor(
         # The extra HTTPS port defaults to 443, which an unprivileged container cannot bind.
         "FLOCI_GCP_TLS_HTTPS_PORT": "0",
     },
+    # Images before 0.14.0 serve the control plane only under /_floci-gcp.
+    legacy=ControlPlanePaths(
+        health="/_floci-gcp/health",
+        reset="/_floci-gcp/state/reset",
+        tls_cert="/_floci-gcp/tls-cert",
+        init="/_floci-gcp/init",
+    ),
 )
 
 
@@ -85,7 +99,12 @@ class FlociGcpContainer(FlociBaseContainer):
     DESCRIPTOR = GCP
     PORT = 4588
     DEFAULT_PROJECT_ID = "floci-local"
-    TLS_CERT_PATH = "/_floci-gcp/tls-cert"
+    TLS_CERT_PATH = CONTRACT_TLS_CERT_PATH
+    """Deprecated and no longer read: overriding it changes nothing.
+
+    :meth:`get_tls_certificate` uses ``control_plane_paths().tls_cert``, the contract path or
+    the image's legacy one. It was ``/_floci-gcp/tls-cert`` before the ``/_floci`` contract.
+    """
 
     def __init__(self, image: str = f"{DEFAULT_IMAGE}:{DEFAULT_TAG}", **kwargs: Any) -> None:
         super().__init__(image, **kwargs)
@@ -98,19 +117,6 @@ class FlociGcpContainer(FlociBaseContainer):
     def get_https_endpoint(self) -> str:
         """HTTPS base URL, on the same port; it answers once TLS is enabled (:class:`TlsConfig`)."""
         return "https" + self.get_endpoint()[len("http") :]
-
-    def get_tls_certificate(self) -> str:
-        """The PEM certificate clients must trust for :meth:`get_https_endpoint`.
-
-        Raises ``RuntimeError`` when the emulator has none, i.e. TLS is not enabled.
-        """
-        url = self.get_endpoint() + self.TLS_CERT_PATH
-        try:
-            with urllib.request.urlopen(url, timeout=30) as resp:
-                body: bytes = resp.read()
-        except urllib.error.HTTPError as exc:
-            raise RuntimeError(f"TLS certificate not available (HTTP {exc.code})") from exc
-        return body.decode()
 
     def get_project_id(self) -> str:
         """The default project (``floci-local``); the emulator accepts any project ID."""

@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from floci.core import CloudDescriptor, FlociBaseContainer, SocketService
+from floci.core import (
+    CONTRACT_HEALTH_PATH,
+    CONTRACT_RESET_PATH,
+    CloudDescriptor,
+    ControlPlanePaths,
+    FlociBaseContainer,
+    SocketService,
+)
 from floci.oci.config.services import (
     FunctionsConfig,
     IdentityConfig,
@@ -25,8 +32,8 @@ OCI = CloudDescriptor(
     image=DEFAULT_IMAGE,
     port=4599,
     env_prefix="FLOCI_OCI_",
-    health_path="/_floci-oci/health",
-    reset_path="/_floci-oci/state/reset",
+    health_path=CONTRACT_HEALTH_PATH,
+    reset_path=CONTRACT_RESET_PATH,
     log_level_env="QUARKUS_LOG_CATEGORY__IO_FLOCI_OCI__LEVEL",
     # The services that start sibling containers (floci-oci 0.4.2); each has a mock switch.
     socket_services=(
@@ -37,6 +44,13 @@ OCI = CloudDescriptor(
         # The extra HTTPS port defaults to 443, which an unprivileged container cannot bind.
         "FLOCI_OCI_TLS_HTTPS_PORT": "0",
     },
+    # Images before 0.7.0 serve the control plane only under /_floci-oci, and no certificate.
+    legacy=ControlPlanePaths(
+        health="/_floci-oci/health",
+        reset="/_floci-oci/state/reset",
+        tls_cert=None,
+        init="/_floci-oci/init",
+    ),
 )
 
 

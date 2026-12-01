@@ -79,8 +79,14 @@ def test_descriptor() -> None:
     assert GCP.image == "floci/floci-gcp"
     assert GCP.port == 4588
     assert GCP.env_prefix == "FLOCI_GCP_"
-    assert GCP.health_path == "/_floci-gcp/health"
-    assert GCP.reset_path == "/_floci-gcp/state/reset"
+    assert GCP.health_path == "/_floci/health"
+    assert GCP.reset_path == "/_floci/state/reset"
+    assert GCP.tls_cert_path == "/_floci/tls-cert"
+    assert GCP.legacy is not None
+    assert GCP.legacy.health == "/_floci-gcp/health"
+    assert GCP.legacy.reset == "/_floci-gcp/state/reset"
+    assert GCP.legacy.tls_cert == "/_floci-gcp/tls-cert"
+    assert GCP.legacy.init == "/_floci-gcp/init"
     assert GCP.log_level_env == "QUARKUS_LOG_CATEGORY__IO_FLOCI_GCP__LEVEL"
     assert GCP.network_env == "FLOCI_GCP_SERVICES_DOCKER_NETWORK"
     assert GCP.resource_namespace_env == "FLOCI_GCP_DOCKER_RESOURCE_NAMESPACE"
@@ -350,7 +356,7 @@ def call(method: str, url: str, body: dict[str, Any] | None = None) -> Any:
 @pytest.mark.integration
 def test_container_starts_and_is_healthy(floci: FlociGcpContainer) -> None:
     assert floci.get_endpoint().startswith("http://")
-    with urllib.request.urlopen(floci.get_endpoint() + "/_floci-gcp/health", timeout=5) as resp:
+    with urllib.request.urlopen(floci.get_endpoint() + "/_floci/health", timeout=5) as resp:
         assert resp.status == 200
 
 
@@ -411,7 +417,7 @@ def test_reset_wipes_state_and_keeps_serving(floci: FlociGcpContainer) -> None:
 def test_https_answers_as_soon_as_a_tls_container_has_started() -> None:
     # The port answers plain HTTP before it completes TLS handshakes; start() must cover both.
     with FlociGcpContainer(GCP_TEST_IMAGE).with_tls_config(TlsConfig(enabled=True)) as floci:
-        health = floci.get_https_endpoint() + "/_floci-gcp/health"
+        health = floci.get_https_endpoint() + "/_floci/health"
         assert https_status(health) == 200
         assert https_status(health, floci.get_tls_certificate()) == 200
 
