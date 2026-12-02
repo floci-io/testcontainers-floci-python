@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.4.0...v0.5.0) (2026-12-02)
+
+
+### Features
+
+* call the /_floci control plane on every cloud, with a fallback for older images ([#47](https://github.com/floci-io/testcontainers-floci-python/issues/47)) ([9160103](https://github.com/floci-io/testcontainers-floci-python/commit/9160103015ab55362c6715ed9af909a31dab7d17))
+
+
+### Documentation
+
+* point Slack links at floci.io/slack ([#44](https://github.com/floci-io/testcontainers-floci-python/issues/44)) ([a9eafff](https://github.com/floci-io/testcontainers-floci-python/commit/a9eafff95471fa6e90900c8ccd11f681b26326b6))
+
 ## [0.4.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.3.0...v0.4.0) (2026-10-15)
 
 
