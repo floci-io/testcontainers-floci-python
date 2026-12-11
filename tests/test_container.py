@@ -119,3 +119,37 @@ def test_dynamodb_create_table() -> None:
         )
         table.wait_until_exists()
         assert table.table_status == "ACTIVE"
+
+
+@pytest.mark.integration
+def test_sqs_queue_url_uses_mapped_endpoint() -> None:
+    import boto3
+
+    with FlociContainer(TEST_IMAGE) as floci:
+        sqs = boto3.client(
+            "sqs",
+            endpoint_url=floci.get_endpoint(),
+            region_name=floci.get_region(),
+            aws_access_key_id=floci.get_access_key(),
+            aws_secret_access_key=floci.get_secret_key(),
+        )
+        url = sqs.create_queue(QueueName="mapped-base-url")["QueueUrl"]
+        assert url.startswith(f"{floci.get_endpoint()}/")
+
+
+@pytest.mark.integration
+def test_caller_base_url_is_preserved() -> None:
+    import boto3
+
+    with FlociContainer(TEST_IMAGE).with_env(
+        "FLOCI_BASE_URL", "http://floci.example:4566"
+    ) as floci:
+        sqs = boto3.client(
+            "sqs",
+            endpoint_url=floci.get_endpoint(),
+            region_name=floci.get_region(),
+            aws_access_key_id=floci.get_access_key(),
+            aws_secret_access_key=floci.get_secret_key(),
+        )
+        url = sqs.create_queue(QueueName="custom-base-url")["QueueUrl"]
+        assert url.startswith("http://floci.example:4566/")

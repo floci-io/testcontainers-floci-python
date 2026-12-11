@@ -83,10 +83,39 @@ def test_no_socket_without_container_backed_services() -> None:
     assert not without_socket_services().needs_docker_socket()
 
 
-@pytest.mark.parametrize("token", [svc.token for svc in AWS.socket_services])
+@pytest.mark.parametrize("token", [svc.token for svc in AWS.socket_services if svc.spawns is None])
 def test_each_socket_service_requires_it(token: str) -> None:
     c = without_socket_services().with_env(f"FLOCI_SERVICES_{token}_ENABLED", "true")
     assert c.needs_docker_socket()
+
+
+@pytest.mark.parametrize("token", ["EMR", "EMRSERVERLESS"])
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        (None, False),
+        ("", False),
+        ("immediate", False),
+        ("IMMEDIATE", False),
+        ("docker", True),
+        ("DOCKER", True),
+    ],
+)
+def test_emr_socket_follows_runner_mode(token: str, mode: str | None, expected: bool) -> None:
+    c = without_socket_services()
+    if mode is not None:
+        c.with_env(f"FLOCI_SERVICES_{token}_RUNNER_MODE", mode)
+    assert c.needs_docker_socket() is expected
+
+
+@pytest.mark.parametrize("token", ["EMR", "EMRSERVERLESS"])
+def test_disabled_emr_never_needs_socket(token: str) -> None:
+    c = (
+        without_socket_services()
+        .with_env(f"FLOCI_SERVICES_{token}_ENABLED", "false")
+        .with_env(f"FLOCI_SERVICES_{token}_RUNNER_MODE", "docker")
+    )
+    assert not c.needs_docker_socket()
 
 
 @pytest.mark.parametrize("token", [svc.token for svc in AWS.socket_services if svc.mockable])
@@ -313,3 +342,46 @@ def test_descriptor_keeps_its_positional_fields() -> None:
     d = CloudDescriptor("x", "img", 1, "X_", "/h", None, "LOG", (), {"K": "v"})
     assert d.default_env == {"K": "v"}
     assert d.host_settings == ()
+
+
+def test_start_script_quotes_values_and_args() -> None:
+    from floci.core.container import start_script
+
+    got = start_script(
+        "FLOCI_BASE_URL",
+        "http://localhost:32768",
+        ["/opt/floci", "--flag=a b", "it's"],
+    )
+    want = (
+        "#!/bin/sh\n"
+        "export FLOCI_BASE_URL=http://localhost:32768\n"
+        "exec /opt/floci '--flag=a b' 'it'\"'\"'s'\n"
+    )
+    assert got == want
+
+
+@pytest.mark.parametrize(
+    ("env_key", "env_val"),
+    [
+        ("FLOCI_BASE_URL", "http://custom:4500"),
+        ("FLOCI_HOSTNAME", "custom.local"),
+    ],
+)
+def test_base_url_wrapper_opts_out_when_caller_sets_url_or_host(env_key: str, env_val: str) -> None:
+    c = FlociContainer(entrypoint="/bin/floci", command="--port 4566").with_env(env_key, env_val)
+    c._prepare_base_url_wrapper()
+    assert c._start_script_command is None
+    assert c._kwargs["entrypoint"] == "/bin/floci"
+    assert c._command == "--port 4566"
+
+
+def test_base_url_wrapper_arms_with_explicit_entrypoint_and_cmd() -> None:
+    c = FlociContainer(entrypoint=["/bin/floci"], command=["--port", "4566"])
+    c._prepare_base_url_wrapper()
+    assert c._start_script_command == ["/bin/floci", "--port", "4566"]
+    assert c._kwargs["entrypoint"] == ["sh"]
+    assert c._command == [
+        "-c",
+        "while [ ! -f /tmp/testcontainers-floci-start.sh.ready ]; do sleep 0.1; done; "
+        "exec sh /tmp/testcontainers-floci-start.sh",
+    ]

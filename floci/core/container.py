@@ -5,13 +5,17 @@ from __future__ import annotations
 import email.message
 import io
 import json
+import shlex
 import ssl
+import tarfile
 import time
 import urllib.error
 import urllib.request
 import uuid
+from collections.abc import Sequence
 from typing import Any, ClassVar, Protocol, TypeVar
 
+from docker.errors import ImageNotFound
 from testcontainers.core.config import ConnectionMode
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.docker_client import DockerClient
@@ -24,6 +28,37 @@ from floci.core.descriptor import NAMESPACE_LABEL, CloudDescriptor, ControlPlane
 logger = setup_logger(__name__)
 
 DOCKER_SOCKET = "/var/run/docker.sock"
+_START_SCRIPT_NAME = "testcontainers-floci-start.sh"
+_START_SCRIPT_READY_NAME = "testcontainers-floci-start.sh.ready"
+_START_SCRIPT_PATH = f"/tmp/{_START_SCRIPT_NAME}"
+_START_SCRIPT_READY = f"/tmp/{_START_SCRIPT_READY_NAME}"
+
+
+def start_script(env_name: str, base_url: str, command: Sequence[str]) -> str:
+    """Build a POSIX ``/bin/sh`` wrapper that exports ``env_name`` then ``exec``s ``command``."""
+    quoted_args = " ".join(shlex.quote(arg) for arg in command)
+    return f"#!/bin/sh\nexport {env_name}={shlex.quote(base_url)}\nexec {quoted_args}\n"
+
+
+def _normalize_command_part(part: object) -> list[str]:
+    if part is None:
+        return []
+    if isinstance(part, str):
+        return shlex.split(part)
+    if isinstance(part, (list, tuple)):
+        return [str(item) for item in part]
+    return []
+
+
+def _inspect_image_command(client: Any, image: str) -> tuple[list[str], list[str]]:
+    try:
+        img = client.images.get(image)
+    except ImageNotFound:
+        client.images.pull(image)
+        img = client.images.get(image)
+    cfg = (img.attrs or {}).get("Config") or {}
+    return _normalize_command_part(cfg.get("Entrypoint")), _normalize_command_part(cfg.get("Cmd"))
+
 
 _C = TypeVar("_C", bound="FlociBaseContainer")
 """The concrete container type, so fluent calls keep it (a FlociContainer stays one)."""
@@ -67,6 +102,7 @@ class FlociBaseContainer(DockerContainer):
         self._legacy_control_plane: bool | None = None
         # Per-path choices where health cannot tell the generations apart (aws, az).
         self._path_choices: dict[str, str] = {}
+        self._start_script_command: list[str] | None = None
         self.with_exposed_ports(d.port)
         for key, value in d.default_env.items():
             self.with_env(key, value)
@@ -84,11 +120,76 @@ class FlociBaseContainer(DockerContainer):
         self._set_host_settings()
         self._legacy_control_plane = None
         self._path_choices = {}
+        had_entrypoint = "entrypoint" in self._kwargs
+        orig_entrypoint = self._kwargs.get("entrypoint")
+        orig_command = self._command
+        self._prepare_base_url_wrapper()
         self.waiting_for(_ControlPlaneWait(self).with_startup_timeout(self.STARTUP_TIMEOUT))
-        super().start()
+        try:
+            super().start()
+        finally:
+            if had_entrypoint:
+                self._kwargs["entrypoint"] = orig_entrypoint
+            else:
+                self._kwargs.pop("entrypoint", None)
+            self._command = orig_command
         if self.needs_https_wait():
             self._wait_for_https()
         return self
+
+    def _prepare_base_url_wrapper(self) -> None:
+        """Wrap container startup so ``base_url_env`` gets the mapped endpoint before boot."""
+        d = self.DESCRIPTOR
+        self._start_script_command = None
+        if d.base_url_env is None or d.base_url_env in self.env:
+            return
+        if d.hostname_env is not None and d.hostname_env in self.env:
+            return
+
+        entrypoint = _normalize_command_part(self._kwargs.get("entrypoint"))
+        cmd = _normalize_command_part(self._command)
+        if not entrypoint or not cmd:
+            try:
+                img_ep, img_cmd = _inspect_image_command(
+                    self.get_docker_client().client, self.image
+                )
+            except Exception as exc:
+                logger.debug("could not inspect image %s for base URL wrapper: %s", self.image, exc)
+                return
+            if not entrypoint:
+                entrypoint = img_ep
+            if not cmd:
+                cmd = img_cmd
+
+        original = [*entrypoint, *cmd]
+        if not original:
+            return
+
+        self._start_script_command = original
+        self._kwargs["entrypoint"] = ["sh"]
+        self._command = [
+            "-c",
+            f"while [ ! -f {_START_SCRIPT_READY} ]; do sleep 0.1; done; "
+            f"exec sh {_START_SCRIPT_PATH}",
+        ]
+
+    def _inject_start_script(self) -> None:
+        """Write the start script and ready marker once the container's mapped port is known."""
+        d = self.DESCRIPTOR
+        if self._start_script_command is None or d.base_url_env is None:
+            return
+        script = start_script(d.base_url_env, self.get_endpoint(), self._start_script_command)
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as tar:
+            for name, content, mode in (
+                (_START_SCRIPT_NAME, script.encode("utf-8"), 0o755),
+                (_START_SCRIPT_READY_NAME, b"", 0o644),
+            ):
+                info = tarfile.TarInfo(name=name)
+                info.size = len(content)
+                info.mode = mode
+                tar.addfile(info, io.BytesIO(content))
+        self.get_wrapped_container().put_archive("/tmp", buf.getvalue())
 
     def needs_https_wait(self) -> bool:
         """Whether :meth:`start` also waits for HTTPS on the health path: while TLS is enabled.
@@ -445,6 +546,7 @@ class _ControlPlaneWait(WaitStrategy):
         self._container = container
 
     def wait_until_ready(self, container: WaitStrategyTarget) -> None:
+        self._container._inject_start_script()
         self._container._wait_for_control_plane(self._startup_timeout, self._poll_interval)
 
 

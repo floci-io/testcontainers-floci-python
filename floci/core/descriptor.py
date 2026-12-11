@@ -128,6 +128,12 @@ class CloudDescriptor:
     per cloud removes the fallback.
     """
 
+    base_url_env: str | None = None
+    """Env var telling the emulator its mapped public URL (e.g. ``FLOCI_BASE_URL``), or ``None``."""
+
+    hostname_env: str | None = None
+    """Caller-supplied hostname env var; if set, automatic ``base_url_env`` injection backs off."""
+
     @property
     def contract(self) -> ControlPlanePaths:
         """The paths of the ``/_floci`` control-plane contract."""
