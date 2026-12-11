@@ -62,6 +62,13 @@ from floci.core import (
     HostSetting,
     SocketService,
 )
+from floci.core.descriptor import Setting
+
+
+def _needs_docker_runner(setting: Setting) -> bool:
+    mode = setting("RUNNER_MODE")
+    return mode is not None and mode.strip().lower() not in ("", "immediate")
+
 
 DEFAULT_IMAGE = "floci/floci"
 DEFAULT_TAG = "latest"
@@ -83,6 +90,8 @@ AWS = CloudDescriptor(
         SocketService("ECS", mockable=True),
         SocketService("EKS", mockable=True),
         SocketService("ELASTICACHE"),
+        SocketService("EMR", spawns=_needs_docker_runner),
+        SocketService("EMRSERVERLESS", spawns=_needs_docker_runner),
         SocketService("LAMBDA"),
         SocketService("MSK", mockable=True),
         SocketService("NEPTUNE"),
@@ -99,6 +108,8 @@ AWS = CloudDescriptor(
         tls_cert="/_floci/ca.pem",
         init=CONTRACT_INIT_PATH,
     ),
+    base_url_env="FLOCI_BASE_URL",
+    hostname_env="FLOCI_HOSTNAME",
 )
 
 
