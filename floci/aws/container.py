@@ -67,7 +67,7 @@ from floci.core.descriptor import Setting
 
 def _needs_docker_runner(setting: Setting) -> bool:
     mode = setting("RUNNER_MODE")
-    return mode is not None and mode.strip().lower() not in ("", "immediate")
+    return mode is not None and mode.strip().lower() == "docker"
 
 
 DEFAULT_IMAGE = "floci/floci"

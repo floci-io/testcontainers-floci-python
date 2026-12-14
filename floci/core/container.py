@@ -146,9 +146,13 @@ class FlociBaseContainer(DockerContainer):
         if d.hostname_env is not None and d.hostname_env in self.env:
             return
 
+        has_explicit_entrypoint = (
+            "entrypoint" in self._kwargs and self._kwargs["entrypoint"] is not None
+        )
+        has_explicit_command = self._command is not None
         entrypoint = _normalize_command_part(self._kwargs.get("entrypoint"))
         cmd = _normalize_command_part(self._command)
-        if not entrypoint or not cmd:
+        if not has_explicit_entrypoint:
             try:
                 img_ep, img_cmd = _inspect_image_command(
                     self.get_docker_client().client, self.image
@@ -156,9 +160,8 @@ class FlociBaseContainer(DockerContainer):
             except Exception as exc:
                 logger.debug("could not inspect image %s for base URL wrapper: %s", self.image, exc)
                 return
-            if not entrypoint:
-                entrypoint = img_ep
-            if not cmd:
+            entrypoint = img_ep
+            if not has_explicit_command:
                 cmd = img_cmd
 
         original = [*entrypoint, *cmd]

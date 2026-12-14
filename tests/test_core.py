@@ -97,6 +97,7 @@ def test_each_socket_service_requires_it(token: str) -> None:
         ("", False),
         ("immediate", False),
         ("IMMEDIATE", False),
+        ("container", False),
         ("docker", True),
         ("DOCKER", True),
     ],
@@ -385,3 +386,20 @@ def test_base_url_wrapper_arms_with_explicit_entrypoint_and_cmd() -> None:
         "while [ ! -f /tmp/testcontainers-floci-start.sh.ready ]; do sleep 0.1; done; "
         "exec sh /tmp/testcontainers-floci-start.sh",
     ]
+
+
+def test_base_url_wrapper_explicit_entrypoint_does_not_inherit_image_cmd(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_docker_client(self: object) -> object:
+        raise AssertionError("Docker image inspection should not run when entrypoint is explicit")
+
+    monkeypatch.setattr(FlociContainer, "get_docker_client", fail_docker_client)
+
+    c = FlociContainer(entrypoint=["/bin/custom-launcher"])
+    c._prepare_base_url_wrapper()
+    assert c._start_script_command == ["/bin/custom-launcher"]
+
+    cleared = FlociContainer(entrypoint="", command=["--serve"])
+    cleared._prepare_base_url_wrapper()
+    assert cleared._start_script_command == ["--serve"]
