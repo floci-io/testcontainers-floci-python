@@ -101,6 +101,9 @@ class FlociBaseContainer(DockerContainer):
         super().__init__(image=image or f"{d.image}:latest", **kwargs)
         self._dedicated_network: str | None = None
         self._docker_socket: bool | None = None
+        # Keep the mount object so a later start removes only the bind we added, not a
+        # replacement supplied by the caller through with_volume_mapping().
+        self._managed_docker_socket_mount: object | None = None
         # Whether the image predates the /_floci contract; None until a health answer decides.
         self._legacy_control_plane: bool | None = None
         # Per-path choices where health cannot tell the generations apart (aws, az).
@@ -118,8 +121,7 @@ class FlociBaseContainer(DockerContainer):
     # ------------------------------------------------------------------
 
     def start(self: _C) -> _C:
-        if self.needs_docker_socket():
-            self.with_volume_mapping(DOCKER_SOCKET, DOCKER_SOCKET, "rw")
+        self._configure_docker_socket()
         self._set_host_settings()
         self._legacy_control_plane = None
         self._path_choices = {}
@@ -139,6 +141,18 @@ class FlociBaseContainer(DockerContainer):
         if self.needs_https_wait():
             self._wait_for_https()
         return self
+
+    def _configure_docker_socket(self) -> None:
+        """Reconcile the module-owned socket mount with the final config for this start."""
+        if self._managed_docker_socket_mount is not None:
+            if self.volumes.get(DOCKER_SOCKET) is self._managed_docker_socket_mount:
+                self.volumes.pop(DOCKER_SOCKET)
+            self._managed_docker_socket_mount = None
+        if self.needs_docker_socket() and not any(
+            mount["bind"] == DOCKER_SOCKET for mount in self.volumes.values()
+        ):
+            self.with_volume_mapping(DOCKER_SOCKET, DOCKER_SOCKET, "rw")
+            self._managed_docker_socket_mount = self.volumes[DOCKER_SOCKET]
 
     def _prepare_base_url_wrapper(self) -> None:
         """Wrap container startup so ``base_url_env`` gets the mapped endpoint before boot."""
@@ -519,6 +533,7 @@ class FlociBaseContainer(DockerContainer):
         By default it is mounted only while an enabled, non-mocked service spawns sibling
         containers. Pass ``False`` on hosts where the socket cannot be mounted (rootless
         Podman with SELinux, some CI sandboxes), ``True`` to always mount it.
+        This manages only the automatic mount; explicit caller volume mappings are kept.
         """
         self._docker_socket = enabled
         return self
