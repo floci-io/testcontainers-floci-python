@@ -50,11 +50,14 @@ def _normalize_command_part(part: object) -> list[str]:
     return []
 
 
-def _inspect_image_command(client: Any, image: str) -> tuple[list[str], list[str]]:
+def _inspect_image_command(
+    client: Any, image: str, platform: str | None = None
+) -> tuple[list[str], list[str]]:
     try:
         img = client.images.get(image)
     except ImageNotFound:
-        client.images.pull(image)
+        pull_kwargs = {"platform": platform} if platform is not None else {}
+        client.images.pull(image, **pull_kwargs)
         img = client.images.get(image)
     cfg = (img.attrs or {}).get("Config") or {}
     return _normalize_command_part(cfg.get("Entrypoint")), _normalize_command_part(cfg.get("Cmd"))
@@ -155,10 +158,14 @@ class FlociBaseContainer(DockerContainer):
         if not has_explicit_entrypoint:
             try:
                 img_ep, img_cmd = _inspect_image_command(
-                    self.get_docker_client().client, self.image
+                    self.get_docker_client().client, self.image, self._kwargs.get("platform")
                 )
             except Exception as exc:
-                logger.debug("could not inspect image %s for base URL wrapper: %s", self.image, exc)
+                logger.warning(
+                    "could not inspect image %s; starting without the mapped base URL: %s",
+                    self.image,
+                    exc,
+                )
                 return
             entrypoint = img_ep
             if not has_explicit_command:
@@ -549,6 +556,8 @@ class _ControlPlaneWait(WaitStrategy):
         self._container = container
 
     def wait_until_ready(self, container: WaitStrategyTarget) -> None:
+        # start() installs this strategy for every wrapped start; release the script gate
+        # before polling health or Floci cannot reach the readiness check.
         self._container._inject_start_script()
         self._container._wait_for_control_plane(self._startup_timeout, self._poll_interval)
 
