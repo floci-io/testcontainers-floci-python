@@ -568,7 +568,8 @@ Every container talks to the emulator's control plane under `/_floci`, the same 
 
 | Purpose | Path | Used by |
 |---|---|---|
-| Health / readiness | `GET /_floci/health` | `start()` waits for a 200 |
+| Health / readiness | `GET /_floci/health` | `start()` first waits for HTTP 200 |
+| Hook-aware readiness | `GET /_floci/init` | `start()` then waits for boolean `completed.ready: true`; older Azure images without init use health only |
 | State reset | `POST /_floci/state/reset` | `reset()` (any 2xx is success) |
 | TLS certificate | `GET /_floci/tls-cert` | `get_tls_certificate()` |
 

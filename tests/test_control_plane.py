@@ -46,7 +46,10 @@ class Stub:
     """An HTTP server answering from a route table and recording every request."""
 
     def __init__(self) -> None:
-        self.routes: dict[tuple[str, str], list[Reply]] = {}
+        self.routes: dict[tuple[str, str], list[Reply]] = {
+            ("GET", path): [(200, {"completed": {"ready": True}})]
+            for path in ("/_floci/init", "/_floci-gcp/init", "/_floci-oci/init")
+        }
         self.requests: list[tuple[str, str]] = []
         stub = self
 
@@ -143,6 +146,7 @@ def test_a_contract_image_gets_no_legacy_request(
     assert pem == PEM
     assert stub.requests == [
         ("GET", "/_floci/health"),
+        ("GET", "/_floci/init"),
         ("POST", "/_floci/state/reset"),
         ("GET", "/_floci/tls-cert"),
     ]
@@ -160,7 +164,7 @@ def test_any_answer_but_404_means_the_contract(
     wait(c)
 
     assert not c.uses_legacy_control_plane()
-    assert stub.paths() == ["/_floci/health", "/_floci/health"]
+    assert stub.paths() == ["/_floci/health", "/_floci/health", "/_floci/init"]
 
 
 def test_down_is_not_ready(stub: Stub, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -229,7 +233,7 @@ def test_tls_certificate_not_available_with_tls_off(
         c.get_tls_certificate()
     # A 404 after the wait decided says nothing about the image.
     assert not c.uses_legacy_control_plane()
-    assert stub.paths() == ["/_floci/health", "/_floci/tls-cert"]
+    assert stub.paths() == ["/_floci/health", "/_floci/init", "/_floci/tls-cert"]
 
 
 # --- pre-contract images --------------------------------------------------------------------
@@ -257,6 +261,7 @@ def test_404_switches_gcp_to_its_legacy_paths_and_stays(
         "/_floci-gcp/health",
         "/_floci-gcp/health",
         "/_floci-gcp/health",
+        "/_floci-gcp/init",
         "/_floci-gcp/state/reset",
         "/_floci-gcp/tls-cert",
     ]
@@ -274,7 +279,12 @@ def test_404_switches_oci_to_its_legacy_paths(stub: Stub, monkeypatch: pytest.Mo
         c.get_tls_certificate()
 
     assert c.uses_legacy_control_plane()
-    assert stub.paths() == ["/_floci/health", "/_floci-oci/health", "/_floci-oci/state/reset"]
+    assert stub.paths() == [
+        "/_floci/health",
+        "/_floci-oci/health",
+        "/_floci-oci/init",
+        "/_floci-oci/state/reset",
+    ]
 
 
 def test_older_az_resets_on_admin_with_204(stub: Stub, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -295,6 +305,7 @@ def test_older_az_resets_on_admin_with_204(stub: Stub, monkeypatch: pytest.Monke
     # The 404 on the contract reset is tried once; the choice holds for the container.
     assert stub.requests == [
         ("GET", "/_floci/health"),
+        ("GET", "/_floci/init"),
         ("POST", "/_floci/state/reset"),
         ("POST", "/_admin/reset"),
         ("POST", "/_admin/reset"),
@@ -316,6 +327,7 @@ def test_older_aws_reads_the_ca_bundle(stub: Stub, monkeypatch: pytest.MonkeyPat
     assert c.get_tls_certificate() == PEM
     assert stub.paths() == [
         "/_floci/health",
+        "/_floci/init",
         "/_floci/state/reset",
         "/_floci/tls-cert",
         "/_floci/ca.pem",
@@ -339,6 +351,7 @@ def test_a_legacy_path_answering_404_is_not_kept(
     # Neither answered, so nothing was recorded and each call tries both.
     assert stub.paths() == [
         "/_floci/health",
+        "/_floci/init",
         "/_floci/state/reset",
         "/_admin/reset",
         "/_floci/state/reset",
@@ -394,7 +407,7 @@ def test_a_404_on_shared_health_does_not_mark_legacy(
     wait(c)
 
     assert not c.uses_legacy_control_plane()
-    assert stub.paths() == ["/_floci/health", "/_floci/health"]
+    assert stub.paths() == ["/_floci/health", "/_floci/health", "/_floci/init"]
 
 
 def test_a_404_on_aws_health_keeps_the_tls_off_guard(
@@ -407,7 +420,7 @@ def test_a_404_on_aws_health_keeps_the_tls_off_guard(
 
     with pytest.raises(RuntimeError, match=r"TLS is not enabled"):
         c.get_tls_certificate()
-    assert stub.paths() == ["/_floci/health", "/_floci/health"]
+    assert stub.paths() == ["/_floci/health", "/_floci/health", "/_floci/init"]
 
 
 def test_gcp_and_oci_never_fall_back_per_path(stub: Stub, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -418,7 +431,7 @@ def test_gcp_and_oci_never_fall_back_per_path(stub: Stub, monkeypatch: pytest.Mo
 
     with pytest.raises(RuntimeError, match=r"HTTP 404"):
         c.get_tls_certificate()
-    assert stub.paths() == ["/_floci/health", "/_floci/tls-cert"]
+    assert stub.paths() == ["/_floci/health", "/_floci/init", "/_floci/tls-cert"]
 
 
 def test_without_legacy_paths_a_404_keeps_waiting_on_the_contract(
@@ -434,7 +447,7 @@ def test_without_legacy_paths_a_404_keeps_waiting_on_the_contract(
     wait(c)
 
     assert not c.uses_legacy_control_plane()
-    assert stub.paths() == ["/_floci/health", "/_floci/health"]
+    assert stub.paths() == ["/_floci/health", "/_floci/health", "/_floci/init"]
     with pytest.raises(NotImplementedError):
         c.reset()
 
@@ -546,7 +559,7 @@ def test_aws_with_tls_off_has_no_certificate_and_does_not_ask(
 
     with pytest.raises(RuntimeError, match="TLS is not enabled"):
         c.get_tls_certificate()
-    assert stub.paths() == ["/_floci/health"]
+    assert stub.paths() == ["/_floci/health", "/_floci/init"]
 
 
 def test_aws_with_tls_on_reads_the_contract_certificate(
@@ -559,7 +572,7 @@ def test_aws_with_tls_on_reads_the_contract_certificate(
     wait(c)
 
     assert c.get_tls_certificate() == PEM
-    assert stub.paths() == ["/_floci/health", "/_floci/tls-cert"]
+    assert stub.paths() == ["/_floci/health", "/_floci/init", "/_floci/tls-cert"]
 
 
 def test_a_non_floci_503_on_gcp_checks_the_legacy_health(
@@ -581,6 +594,7 @@ def test_a_non_floci_503_on_gcp_checks_the_legacy_health(
         "/_floci/health",
         "/_floci-gcp/health",
         "/_floci-gcp/health",
+        "/_floci-gcp/init",
         "/_floci-gcp/state/reset",
     ]
 
@@ -595,7 +609,12 @@ def test_a_non_floci_503_stays_on_the_contract_when_legacy_health_is_404(
     wait(c)
 
     assert not c.uses_legacy_control_plane()
-    assert stub.paths() == ["/_floci/health", "/_floci-oci/health", "/_floci/health"]
+    assert stub.paths() == [
+        "/_floci/health",
+        "/_floci-oci/health",
+        "/_floci/health",
+        "/_floci/init",
+    ]
 
 
 def test_a_non_floci_503_on_az_keeps_waiting(stub: Stub, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -606,4 +625,125 @@ def test_a_non_floci_503_on_az_keeps_waiting(stub: Stub, monkeypatch: pytest.Mon
     wait(c)
 
     assert not c.uses_legacy_control_plane()
-    assert stub.paths() == ["/_floci/health", "/_floci/health"]
+    assert stub.paths() == ["/_floci/health", "/_floci/health", "/_floci/init"]
+
+
+@pytest.mark.parametrize("cloud", sorted(CONTAINERS))
+def test_start_waits_for_completed_ready(
+    cloud: str, stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (200, up(cloud)))
+    stub.on(
+        "GET",
+        "/_floci/init",
+        (200, {"completed": {"ready": False}}),
+        (200, {"completed": {"ready": True}}),
+    )
+    c = CONTAINERS[cloud]()
+    attach(c, stub, monkeypatch)
+    wait(c)
+    assert stub.paths() == ["/_floci/health", "/_floci/init"] * 2
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "{",
+        {},
+        {"ready": True},
+        {"completed": {"ready": "true"}},
+        {"completed": {"ready": 1}},
+        {"completed": False},
+        {"scripts": {"ready": True}},
+    ],
+)
+def test_invalid_init_does_not_count_as_ready(
+    body: Any, stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (200, up("gcp")))
+    stub.on("GET", "/_floci/init", (200, body))
+    c = FlociGcpContainer()
+    attach(c, stub, monkeypatch)
+    with pytest.raises(TimeoutError, match="/_floci/init"):
+        wait(c, timeout=0.03)
+    assert "/_floci-gcp/init" not in stub.paths()
+
+
+@pytest.mark.parametrize("status", [401, 404, 500])
+def test_current_init_error_never_uses_legacy(
+    status: int, stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (200, up("oci")))
+    stub.on("GET", "/_floci/init", (status, {"completed": {"ready": True}}))
+    c = FlociOciContainer()
+    attach(c, stub, monkeypatch)
+    with pytest.raises(TimeoutError, match="/_floci/init"):
+        wait(c, timeout=0.03)
+    assert "/_floci-oci/init" not in stub.paths()
+
+
+@pytest.mark.parametrize("health_delay,init_delay", [(1.1, 0.0), (0.9, 0.2), (0.2, 0.1)])
+def test_readiness_respects_deadline_after_health_and_init(
+    health_delay: float, init_delay: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [100.0]
+    requests: list[tuple[str, float]] = []
+
+    def get(url: str, timeout: float = 2) -> tuple[int | None, bytes]:
+        requests.append((url, timeout))
+        if url.endswith("/health"):
+            clock[0] += health_delay
+            return 200, b'{"status":"UP","cloud":"gcp"}'
+        clock[0] += init_delay
+        return 200, b'{"completed":{"ready":true}}'
+
+    monkeypatch.setattr("floci.core.container.time.monotonic", lambda: clock[0])
+    monkeypatch.setattr("floci.core.container._get", get)
+    c = FlociGcpContainer()
+    monkeypatch.setattr(c, "get_endpoint", lambda: "http://localhost:4588")
+    if health_delay + init_delay >= 1:
+        with pytest.raises(TimeoutError):
+            c._wait_for_control_plane(1, 0.01)
+    else:
+        c._wait_for_control_plane(1, 0.01)
+    if health_delay >= 1:
+        assert len(requests) == 1
+    else:
+        assert requests[1][1] == pytest.approx(1 - health_delay)
+
+
+def test_init_request_uses_remaining_startup_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    timeouts: list[float] = []
+
+    def request(url: str, timeout: float) -> tuple[int, bytes, None]:
+        timeouts.append(timeout)
+        return 200, b'{"completed":{"ready":true}}', None
+
+    monkeypatch.setattr("floci.core.container._request", request)
+    c = FlociGcpContainer()
+    monkeypatch.setattr(c, "get_endpoint", lambda: "http://localhost:4588")
+    assert c._probe_init(0.05)[0]
+    assert timeouts == [0.05]
+
+
+def test_old_azure_without_init_keeps_health_fallback(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (200, up("az")))
+    stub.on("GET", "/_floci/init", (404, None))
+    c = FlociAzContainer()
+    attach(c, stub, monkeypatch)
+    wait(c)
+    wait(c)
+    assert stub.paths() == ["/_floci/health", "/_floci/init", "/_floci/health"]
+
+
+def test_init_is_not_probed_while_health_is_down(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.on("GET", "/_floci/health", (503, {"status": "DOWN", "cloud": "gcp"}))
+    c = FlociGcpContainer()
+    attach(c, stub, monkeypatch)
+    with pytest.raises(TimeoutError):
+        wait(c, timeout=0.03)
+    assert "/_floci/init" not in stub.paths()

@@ -106,6 +106,7 @@ class FlociBaseContainer(DockerContainer):
         self._managed_docker_socket_mount: object | None = None
         # Whether the image predates the /_floci contract; None until a health answer decides.
         self._legacy_control_plane: bool | None = None
+        self._readiness_init_path: str | None = None
         # Per-path choices where health cannot tell the generations apart (aws, az).
         self._path_choices: dict[str, str] = {}
         self._start_script_command: list[str] | None = None
@@ -124,6 +125,7 @@ class FlociBaseContainer(DockerContainer):
         self._configure_docker_socket()
         self._set_host_settings()
         self._legacy_control_plane = None
+        self._readiness_init_path = None
         self._path_choices = {}
         had_entrypoint = "entrypoint" in self._kwargs
         orig_entrypoint = self._kwargs.get("entrypoint")
@@ -457,22 +459,65 @@ class FlociBaseContainer(DockerContainer):
             )
             self._legacy_control_plane = True
 
+    def _probe_init(self, timeout: float = 2) -> tuple[bool, str, int | None, bytes]:
+        """Wait for completed.ready, retaining the declared old-image init fallback."""
+        d = self.DESCRIPTOR
+        path = self._readiness_init_path
+        if path is None:
+            path = d.control_plane(bool(self._legacy_control_plane)).init
+        if not path:
+            return True, "", 200, b""
+        url = self.get_endpoint() + path
+        status, body = _get(url, timeout=min(2, timeout))
+        if status == 404:
+            if (
+                self._readiness_init_path is None
+                and not self._legacy_control_plane
+                and d.legacy is not None
+                and d.legacy.health == d.health_path
+                and d.legacy.init != path
+            ):
+                self._readiness_init_path = d.legacy.init or ""
+                return not self._readiness_init_path, url, status, body
+        elif status is not None:
+            self._readiness_init_path = path
+        if status == 200:
+            try:
+                answer = json.loads(body)
+                completed = answer.get("completed") if isinstance(answer, dict) else None
+                if isinstance(completed, dict) and completed.get("ready") is True:
+                    return True, url, status, body
+            except (ValueError, UnicodeDecodeError):
+                pass
+        return False, url, status, body
+
     def _wait_for_control_plane(self, timeout: float, poll_interval: float) -> None:
-        """Poll health until it answers 200, detecting a pre-contract image on the way."""
+        """Wait for health and completed startup hooks, detecting pre-contract images."""
         deadline = time.monotonic() + timeout
+        pending_init: tuple[str, int | None, bytes] | None = None
         while True:
             path = self.DESCRIPTOR.control_plane(bool(self._legacy_control_plane)).health
             url = self.get_endpoint() + path
             status, body = _get(url)
-            if self._observe_health(status, body):
-                return
+            healthy = self._observe_health(status, body)
+            remaining = deadline - time.monotonic()
+            if healthy and remaining > 0:
+                ready, init_url, init_status, init_body = self._probe_init(remaining)
+                if ready and time.monotonic() < deadline:
+                    return
+                pending_init = init_url, init_status, init_body
+                url, status, body = pending_init
             if time.monotonic() >= deadline:
+                if healthy and pending_init is not None:
+                    url, status, body = pending_init
                 last = "no answer" if status is None else f"HTTP {status}"
+                if not url.endswith(path):
+                    last += f"; {body[:500].decode(errors='replace')}"
                 raise TimeoutError(
                     f"{self.DESCRIPTOR.emulator_name} not ready within {timeout:g} seconds: "
                     f"{url} ({last})"
                 )
-            time.sleep(poll_interval)
+            time.sleep(min(poll_interval, max(0, deadline - time.monotonic())))
 
     # ------------------------------------------------------------------
     # Connection
@@ -594,10 +639,10 @@ def _request(
             return exc.code, b"", headers
 
 
-def _get(url: str) -> tuple[int | None, bytes]:
+def _get(url: str, timeout: float = 2) -> tuple[int | None, bytes]:
     """GET ``url`` once: the status and body, or ``None`` and no body when nothing answered."""
     try:
-        status, body, _ = _request(url, timeout=2)
+        status, body, _ = _request(url, timeout=timeout)
         return status, body
     except (urllib.error.URLError, OSError) as exc:
         logger.debug("health request failed: %s", exc)
