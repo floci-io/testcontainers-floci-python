@@ -682,6 +682,50 @@ def test_current_init_error_never_uses_legacy(
     assert "/_floci-oci/init" not in stub.paths()
 
 
+@pytest.mark.parametrize("health_delay,init_delay", [(1.1, 0.0), (0.9, 0.2), (0.2, 0.1)])
+def test_readiness_respects_deadline_after_health_and_init(
+    health_delay: float, init_delay: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [100.0]
+    requests: list[tuple[str, float]] = []
+
+    def get(url: str, timeout: float = 2) -> tuple[int | None, bytes]:
+        requests.append((url, timeout))
+        if url.endswith("/health"):
+            clock[0] += health_delay
+            return 200, b'{"status":"UP","cloud":"gcp"}'
+        clock[0] += init_delay
+        return 200, b'{"completed":{"ready":true}}'
+
+    monkeypatch.setattr("floci.core.container.time.monotonic", lambda: clock[0])
+    monkeypatch.setattr("floci.core.container._get", get)
+    c = FlociGcpContainer()
+    monkeypatch.setattr(c, "get_endpoint", lambda: "http://localhost:4588")
+    if health_delay + init_delay >= 1:
+        with pytest.raises(TimeoutError):
+            c._wait_for_control_plane(1, 0.01)
+    else:
+        c._wait_for_control_plane(1, 0.01)
+    if health_delay >= 1:
+        assert len(requests) == 1
+    else:
+        assert requests[1][1] == pytest.approx(1 - health_delay)
+
+
+def test_init_request_uses_remaining_startup_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    timeouts: list[float] = []
+
+    def request(url: str, timeout: float) -> tuple[int, bytes, None]:
+        timeouts.append(timeout)
+        return 200, b'{"completed":{"ready":true}}', None
+
+    monkeypatch.setattr("floci.core.container._request", request)
+    c = FlociGcpContainer()
+    monkeypatch.setattr(c, "get_endpoint", lambda: "http://localhost:4588")
+    assert c._probe_init(0.05)[0]
+    assert timeouts == [0.05]
+
+
 def test_old_azure_without_init_keeps_health_fallback(
     stub: Stub, monkeypatch: pytest.MonkeyPatch
 ) -> None:
