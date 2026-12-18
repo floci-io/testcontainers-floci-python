@@ -91,7 +91,7 @@ CI runs all three on every PR. Fix lint and type errors before committing.
 
 - Every cloud calls the `/_floci` contract: health `GET /_floci/health`, reset `POST /_floci/state/reset`
   (any 2xx), TLS certificate `GET /_floci/tls-cert`, hook-aware readiness `GET /_floci/init` (in the
-  descriptor, not used: readiness waits on health). The descriptor's `health_path`, `reset_path`,
+  descriptor: readiness requires completed.ready after health; old Azure without init uses health). The descriptor's `health_path`, `reset_path`,
   `tls_cert_path` and `init_path` hold these.
 - Legacy fallback, `CloudDescriptor.legacy` (`ControlPlanePaths`), for images older than the contract:
 
