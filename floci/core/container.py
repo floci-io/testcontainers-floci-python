@@ -100,12 +100,14 @@ class FlociBaseContainer(DockerContainer):
 
     def __init__(self, image: str | None = None, **kwargs: Any) -> None:
         d = self.DESCRIPTOR
+        constructor_env = kwargs.pop("env", None)
         # What each config type last wrote, and the env vars of the config being applied.
         self._config_env: dict[type, dict[str, str]] = {}
         self._recording: dict[str, str] | None = None
         self._explicit_aliases: dict[str, str] = {}
         super().__init__(image=image or f"{d.image}:latest", **kwargs)
         self._dedicated_network: str | None = None
+        self._dedicated_network_object: Network | None = None
         self._docker_socket: bool | None = None
         # Keep the mount object so a later start removes only the bind we added, not a
         # replacement supplied by the caller through with_volume_mapping().
@@ -116,6 +118,8 @@ class FlociBaseContainer(DockerContainer):
         # Per-path choices where health cannot tell the generations apart (aws, az).
         self._path_choices: dict[str, str] = {}
         self._start_script_command: list[str] | None = None
+        if constructor_env is not None:
+            self.with_envs(**constructor_env)
         self.with_exposed_ports(d.port)
         for key, value in d.default_env.items():
             self._set_env(key, value, explicit=False)
@@ -128,6 +132,7 @@ class FlociBaseContainer(DockerContainer):
     # ------------------------------------------------------------------
 
     def start(self: _C) -> _C:
+        self._validate_dedicated_network()
         self._configure_docker_socket()
         self._set_host_settings()
         self._legacy_control_plane = None
@@ -579,13 +584,40 @@ class FlociBaseContainer(DockerContainer):
     def with_env(self: _C, key: str, value: str) -> _C:
         return self._set_env(key, value, explicit=self._recording is None)
 
+    def with_envs(self: _C, **variables: str) -> _C:
+        """Apply caller settings atomically with respect to network validation."""
+        normalized = compatible_environment(variables)
+        for key, value in normalized.items():
+            self._validate_network_value(canonical_environment_key(key), value)
+        for key, value in normalized.items():
+            self.with_env(key, value)
+        return self
+
+    def _validate_network_value(self, key: str, value: str) -> None:
+        if (
+            self._dedicated_network is not None
+            and key == canonical_environment_key(self.DESCRIPTOR.network_env)
+            and value != self._dedicated_network
+        ):
+            raise ValueError("Docker network setting conflicts with the dedicated network")
+
+    def _validate_dedicated_network(self) -> None:
+        if self._dedicated_network is None:
+            return
+        canonical = canonical_environment_key(self.DESCRIPTOR.network_env)
+        for key in (canonical, ENVIRONMENT_ALIASES.get(canonical, canonical)):
+            if self.env.get(key) != self._dedicated_network:
+                raise ValueError("Docker network setting conflicts with the dedicated network")
+        if self._network is not self._dedicated_network_object:
+            raise ValueError("Attached network conflicts with the dedicated network")
+
     def _set_env(self: _C, key: str, value: str, *, explicit: bool) -> _C:
         canonical = canonical_environment_key(key)
-        if canonical in ENVIRONMENT_ALIASES:
-            if explicit:
-                self._explicit_aliases[canonical] = value
-            else:
-                value = self._explicit_aliases.get(canonical, value)
+        if canonical in ENVIRONMENT_ALIASES and not explicit:
+            value = self._explicit_aliases.get(canonical, value)
+        self._validate_network_value(canonical, value)
+        if canonical in ENVIRONMENT_ALIASES and explicit:
+            self._explicit_aliases[canonical] = value
         for name, setting in compatible_environment({canonical: value}).items():
             super().with_env(name, setting)
             if self._recording is not None:
@@ -610,10 +642,22 @@ class FlociBaseContainer(DockerContainer):
         return self.DESCRIPTOR.docker_socket_required(self.env)
 
     def with_dedicated_network(self: _C) -> _C:
-        """Create an isolated Docker network shared with the containers the emulator spawns."""
+        """Create an isolated network; conflicting explicit network settings are rejected."""
+        if self._dedicated_network is not None:
+            self._validate_dedicated_network()
+            return self
+        canonical = canonical_environment_key(self.DESCRIPTOR.network_env)
+        if any(
+            key in self.env for key in (canonical, ENVIRONMENT_ALIASES.get(canonical, canonical))
+        ):
+            raise ValueError(
+                "Explicit Docker network settings conflict with creating a dedicated network"
+            )
         network_name = f"floci-{uuid.uuid4().hex[:8]}"
+        network = Network(docker_network_kw={"name": network_name})
+        self.with_network(network)
         self._dedicated_network = network_name
-        self.with_network(Network(docker_network_kw={"name": network_name}))
+        self._dedicated_network_object = network
         self._set_env(self.DESCRIPTOR.network_env, network_name, explicit=False)
         return self
 

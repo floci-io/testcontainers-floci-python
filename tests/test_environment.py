@@ -55,7 +55,48 @@ def test_unrelated_keys_are_unchanged() -> None:
 
 
 @pytest.mark.parametrize("key", ["FLOCI_DOCKER_NETWORK", "FLOCI_SERVICES_DOCKER_NETWORK"])
-def test_dedicated_network_preserves_an_earlier_explicit_setting(key: str) -> None:
-    c = FlociContainer().with_env(key, "caller").with_dedicated_network()
-    assert c.env["FLOCI_DOCKER_NETWORK"] == "caller"
-    assert c.env["FLOCI_SERVICES_DOCKER_NETWORK"] == "caller"
+def test_dedicated_network_rejects_an_earlier_explicit_setting(key: str) -> None:
+    c = FlociContainer().with_env(key, "caller")
+    with pytest.raises(ValueError, match="network"):
+        c.with_dedicated_network()
+    assert c._dedicated_network is None
+    assert c._network is None
+    assert c.env[key] == "caller"
+
+
+@pytest.mark.parametrize("key", ["FLOCI_DOCKER_NETWORK", "FLOCI_SERVICES_DOCKER_NETWORK"])
+def test_dedicated_network_rejects_late_conflicts_without_mutation(key: str) -> None:
+    c = FlociContainer().with_dedicated_network()
+    name = c.env["FLOCI_DOCKER_NETWORK"]
+    network = c._network
+    with pytest.raises(ValueError, match="network"):
+        c.with_env(key, "other")
+    with pytest.raises(ValueError, match="network"):
+        c.with_envs(UNRELATED="not applied", **{key: "other"})
+    assert "UNRELATED" not in c.env
+    assert c.env["FLOCI_DOCKER_NETWORK"] == c.env["FLOCI_SERVICES_DOCKER_NETWORK"] == name
+    assert c.with_env(key, name).with_dedicated_network()._network is network
+
+
+@pytest.mark.parametrize("bulk", [False, True])
+@pytest.mark.parametrize("key", ["FLOCI_TLS_HTTPS_PORT", "FLOCI_TLS_AWS_HTTPS_PORT"])
+def test_constructor_and_bulk_aliases_remain_explicit(bulk: bool, key: str) -> None:
+    values = {key: "9443"}
+    c = FlociContainer().with_envs(**values) if bulk else FlociContainer(env=values)
+    c.with_service_config(Setting({"FLOCI_TLS_HTTPS_PORT": "443"}))
+    assert c.env["FLOCI_TLS_HTTPS_PORT"] == c.env["FLOCI_TLS_AWS_HTTPS_PORT"] == "9443"
+    assert values == {key: "9443"}
+
+
+def test_bulk_canonical_value_wins_and_inputs_are_not_mutated() -> None:
+    values = {"FLOCI_TLS_HTTPS_PORT": "9443", "FLOCI_TLS_AWS_HTTPS_PORT": "8443"}
+    for c in [FlociContainer(env=values), FlociContainer().with_envs(**values)]:
+        assert c.env["FLOCI_TLS_HTTPS_PORT"] == c.env["FLOCI_TLS_AWS_HTTPS_PORT"] == "9443"
+    assert values["FLOCI_TLS_AWS_HTTPS_PORT"] == "8443"
+
+
+def test_raw_network_change_is_rejected_before_starting() -> None:
+    c = FlociContainer().with_dedicated_network()
+    c.env["FLOCI_SERVICES_DOCKER_NETWORK"] = "other"
+    with pytest.raises(ValueError, match="network"):
+        c.start()
