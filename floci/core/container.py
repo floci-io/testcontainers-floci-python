@@ -24,6 +24,11 @@ from testcontainers.core.utils import setup_logger
 from testcontainers.core.waiting_utils import WaitStrategy, WaitStrategyTarget
 
 from floci.core.descriptor import NAMESPACE_LABEL, CloudDescriptor, ControlPlanePaths, emulator_name
+from floci.core.environment import (
+    ENVIRONMENT_ALIASES,
+    canonical_environment_key,
+    compatible_environment,
+)
 
 logger = setup_logger(__name__)
 
@@ -98,6 +103,7 @@ class FlociBaseContainer(DockerContainer):
         # What each config type last wrote, and the env vars of the config being applied.
         self._config_env: dict[type, dict[str, str]] = {}
         self._recording: dict[str, str] | None = None
+        self._explicit_aliases: dict[str, str] = {}
         super().__init__(image=image or f"{d.image}:latest", **kwargs)
         self._dedicated_network: str | None = None
         self._docker_socket: bool | None = None
@@ -112,7 +118,7 @@ class FlociBaseContainer(DockerContainer):
         self._start_script_command: list[str] | None = None
         self.with_exposed_ports(d.port)
         for key, value in d.default_env.items():
-            self.with_env(key, value)
+            self._set_env(key, value, explicit=False)
         # Sibling containers are named after the resource; a unique namespace per container
         # keeps parallel test runs from colliding and makes leftovers attributable.
         self.with_env(d.resource_namespace_env, f"tc-{uuid.uuid4().hex[:8]}")
@@ -554,7 +560,11 @@ class FlociBaseContainer(DockerContainer):
             self._recording = None
         defaults = self.DESCRIPTOR.default_env
         for key, value in self._config_env.get(type(config), {}).items():
-            if key in written or self.env.get(key) != value:
+            if (
+                key in written
+                or self.env.get(key) != value
+                or canonical_environment_key(key) in self._explicit_aliases
+            ):
                 continue
             if key in defaults:
                 self.env[key] = defaults[key]
@@ -567,9 +577,19 @@ class FlociBaseContainer(DockerContainer):
         return self
 
     def with_env(self: _C, key: str, value: str) -> _C:
-        super().with_env(key, value)
-        if self._recording is not None:
-            self._recording[key] = value
+        return self._set_env(key, value, explicit=self._recording is None)
+
+    def _set_env(self: _C, key: str, value: str, *, explicit: bool) -> _C:
+        canonical = canonical_environment_key(key)
+        if canonical in ENVIRONMENT_ALIASES:
+            if explicit:
+                self._explicit_aliases[canonical] = value
+            else:
+                value = self._explicit_aliases.get(canonical, value)
+        for name, setting in compatible_environment({canonical: value}).items():
+            super().with_env(name, setting)
+            if self._recording is not None:
+                self._recording[name] = setting
         return self
 
     def with_docker_socket(self: _C, enabled: bool) -> _C:
@@ -594,7 +614,7 @@ class FlociBaseContainer(DockerContainer):
         network_name = f"floci-{uuid.uuid4().hex[:8]}"
         self._dedicated_network = network_name
         self.with_network(Network(docker_network_kw={"name": network_name}))
-        self.with_env(self.DESCRIPTOR.network_env, network_name)
+        self._set_env(self.DESCRIPTOR.network_env, network_name, explicit=False)
         return self
 
     def with_resource_namespace(self: _C, namespace: str) -> _C:

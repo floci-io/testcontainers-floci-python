@@ -97,7 +97,7 @@ def test_descriptor() -> None:
     assert AZ.legacy.tls_cert == "/_floci/tls-cert"
     assert AZ.legacy.init is None
     assert AZ.log_level_env == "QUARKUS_LOG_CATEGORY__IO_FLOCI_AZ__LEVEL"
-    assert AZ.network_env == "FLOCI_AZ_SERVICES_DOCKER_NETWORK"
+    assert AZ.network_env == "FLOCI_AZ_DOCKER_NETWORK"
     assert AZ.resource_namespace_env == "FLOCI_AZ_DOCKER_RESOURCE_NAMESPACE"
     assert AZ.host_settings == ()
 

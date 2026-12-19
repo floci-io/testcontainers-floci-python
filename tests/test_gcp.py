@@ -88,7 +88,7 @@ def test_descriptor() -> None:
     assert GCP.legacy.tls_cert == "/_floci-gcp/tls-cert"
     assert GCP.legacy.init == "/_floci-gcp/init"
     assert GCP.log_level_env == "QUARKUS_LOG_CATEGORY__IO_FLOCI_GCP__LEVEL"
-    assert GCP.network_env == "FLOCI_GCP_SERVICES_DOCKER_NETWORK"
+    assert GCP.network_env == "FLOCI_GCP_DOCKER_NETWORK"
     assert GCP.resource_namespace_env == "FLOCI_GCP_DOCKER_RESOURCE_NAMESPACE"
     assert GCP.host_settings == ()
 
