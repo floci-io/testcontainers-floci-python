@@ -100,3 +100,36 @@ def test_raw_network_change_is_rejected_before_starting() -> None:
     c.env["FLOCI_SERVICES_DOCKER_NETWORK"] = "other"
     with pytest.raises(ValueError, match="network"):
         c.start()
+
+
+def test_raw_clear_forgets_saved_alias_override() -> None:
+    c = FlociContainer().with_env("FLOCI_TLS_HTTPS_PORT", "9443")
+    c.env.clear()
+    c.with_service_config(Setting({"FLOCI_TLS_HTTPS_PORT": "443"}))
+    assert c.env["FLOCI_TLS_HTTPS_PORT"] == c.env["FLOCI_TLS_AWS_HTTPS_PORT"] == "443"
+
+
+@pytest.mark.parametrize("remove", [False, True])
+def test_raw_legacy_change_becomes_caller_owned(remove: bool) -> None:
+    c = FlociContainer().with_service_config(Setting({"FLOCI_TLS_HTTPS_PORT": "443"}))
+    c.env["FLOCI_TLS_AWS_HTTPS_PORT"] = "9443"
+    c.with_service_config(Setting({} if remove else {"FLOCI_TLS_HTTPS_PORT": "8443"}))
+    assert c.env["FLOCI_TLS_HTTPS_PORT"] == c.env["FLOCI_TLS_AWS_HTTPS_PORT"] == "9443"
+
+
+def test_raw_alias_conflict_prefers_changed_canonical_and_generated_updates_still_work() -> None:
+    c = FlociContainer().with_service_config(Setting({"FLOCI_TLS_HTTPS_PORT": "443"}))
+    c.with_service_config(Setting({"FLOCI_TLS_HTTPS_PORT": "8443"}))
+    assert c.env["FLOCI_TLS_HTTPS_PORT"] == c.env["FLOCI_TLS_AWS_HTTPS_PORT"] == "8443"
+    c.env["FLOCI_TLS_HTTPS_PORT"] = "9443"
+    c.env["FLOCI_TLS_AWS_HTTPS_PORT"] = "10443"
+    c.with_service_config(Setting({}))
+    assert c.env["FLOCI_TLS_HTTPS_PORT"] == c.env["FLOCI_TLS_AWS_HTTPS_PORT"] == "9443"
+
+
+def test_public_setter_can_repair_a_raw_dedicated_network_change() -> None:
+    c = FlociContainer().with_dedicated_network()
+    name = c.env["FLOCI_DOCKER_NETWORK"]
+    c.env["FLOCI_SERVICES_DOCKER_NETWORK"] = "other"
+    c.with_env("FLOCI_DOCKER_NETWORK", name)
+    assert c.env["FLOCI_DOCKER_NETWORK"] == c.env["FLOCI_SERVICES_DOCKER_NETWORK"] == name

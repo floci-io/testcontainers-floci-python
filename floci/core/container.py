@@ -105,6 +105,7 @@ class FlociBaseContainer(DockerContainer):
         self._config_env: dict[type, dict[str, str]] = {}
         self._recording: dict[str, str] | None = None
         self._explicit_aliases: dict[str, str] = {}
+        self._written_aliases: dict[str, str] = {}
         super().__init__(image=image or f"{d.image}:latest", **kwargs)
         self._dedicated_network: str | None = None
         self._dedicated_network_object: Network | None = None
@@ -557,6 +558,8 @@ class FlociBaseContainer(DockerContainer):
         this one does not is dropped, back to the cloud's default if it has one. A variable
         set to something else with :meth:`with_env` in between is yours and stays.
         """
+        for canonical in ENVIRONMENT_ALIASES:
+            self._reconcile_alias(canonical)
         written: dict[str, str] = {}
         self._recording = written
         try:
@@ -576,6 +579,8 @@ class FlociBaseContainer(DockerContainer):
             else:
                 del self.env[key]
         self._config_env[type(config)] = written
+        for canonical in ENVIRONMENT_ALIASES:
+            self._remember_alias(canonical)
         apply_ports = getattr(config, "apply_exposed_ports", None)
         if apply_ports is not None:
             apply_ports(self)
@@ -611,8 +616,42 @@ class FlociBaseContainer(DockerContainer):
         if self._network is not self._dedicated_network_object:
             raise ValueError("Attached network conflicts with the dedicated network")
 
+    def _remember_alias(self, canonical: str) -> None:
+        for name in (canonical, ENVIRONMENT_ALIASES[canonical]):
+            value = self.env.get(name)
+            if value is None:
+                self._written_aliases.pop(name, None)
+            else:
+                self._written_aliases[name] = value
+
+    def _reconcile_alias(self, canonical: str, *, synchronize: bool = True) -> None:
+        legacy = ENVIRONMENT_ALIASES[canonical]
+        canonical_value = self.env.get(canonical)
+        legacy_value = self.env.get(legacy)
+        if canonical_value is None and legacy_value is None:
+            self._explicit_aliases.pop(canonical, None)
+            self._remember_alias(canonical)
+            return
+        if canonical_value is not None and canonical_value != self._written_aliases.get(canonical):
+            value = canonical_value
+        elif legacy_value is not None and legacy_value != self._written_aliases.get(legacy):
+            value = legacy_value
+        else:
+            return
+        if synchronize:
+            self._validate_network_value(canonical, value)
+        self._explicit_aliases[canonical] = value
+        if synchronize:
+            super().with_env(canonical, value)
+            super().with_env(legacy, value)
+            self._remember_alias(canonical)
+
     def _set_env(self: _C, key: str, value: str, *, explicit: bool) -> _C:
         canonical = canonical_environment_key(key)
+        if explicit:
+            self._validate_network_value(canonical, value)
+        if canonical in ENVIRONMENT_ALIASES:
+            self._reconcile_alias(canonical, synchronize=not explicit)
         if canonical in ENVIRONMENT_ALIASES and not explicit:
             value = self._explicit_aliases.get(canonical, value)
         self._validate_network_value(canonical, value)
@@ -622,6 +661,8 @@ class FlociBaseContainer(DockerContainer):
             super().with_env(name, setting)
             if self._recording is not None:
                 self._recording[name] = setting
+        if canonical in ENVIRONMENT_ALIASES:
+            self._remember_alias(canonical)
         return self
 
     def with_docker_socket(self: _C, enabled: bool) -> _C:
