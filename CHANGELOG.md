@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.5.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.4.0...v0.5.0) (2026-12-18)
+
+
+### Features
+
+* call the /_floci control plane on every cloud, with a fallback for older images ([#47](https://github.com/floci-io/testcontainers-floci-python/issues/47)) ([9160103](https://github.com/floci-io/testcontainers-floci-python/commit/9160103015ab55362c6715ed9af909a31dab7d17))
+
+
+### Bug Fixes
+
+* **aws:** mount Docker socket for EMR docker runner and set FLOCI_BASE_URL ([#49](https://github.com/floci-io/testcontainers-floci-python/issues/49)) ([55458f4](https://github.com/floci-io/testcontainers-floci-python/commit/55458f406409e36c9d14ff949424e54ce47b0388)), closes [#40](https://github.com/floci-io/testcontainers-floci-python/issues/40)
+* **container:** preserve the platform when inspecting images ([14bd3c9](https://github.com/floci-io/testcontainers-floci-python/commit/14bd3c94fdd35fdc6ae2eb52f6c1e6b515b41d1f))
+* **container:** preserve the platform when inspecting images ([0415eb9](https://github.com/floci-io/testcontainers-floci-python/commit/0415eb9ffe2f2d7705a046b016834a26f92ef968))
+* **container:** reconcile automatic socket mounts on restart ([4e65e0e](https://github.com/floci-io/testcontainers-floci-python/commit/4e65e0e8eb0f8ea849a2d720a34639724b3661a4))
+* **container:** reconcile automatic socket mounts on restart ([26a07e5](https://github.com/floci-io/testcontainers-floci-python/commit/26a07e5661884a33fee6e9b4b20bc1bacac29bc2))
+* **core:** wait for initialization hooks during startup ([#57](https://github.com/floci-io/testcontainers-floci-python/issues/57)) ([697a046](https://github.com/floci-io/testcontainers-floci-python/commit/697a046cd3532569ac0a163c614961a774ef80e6))
+
+
+### Documentation
+
+* point Slack links at floci.io/slack ([#44](https://github.com/floci-io/testcontainers-floci-python/issues/44)) ([a9eafff](https://github.com/floci-io/testcontainers-floci-python/commit/a9eafff95471fa6e90900c8ccd11f681b26326b6))
+
 ## [0.4.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.3.0...v0.4.0) (2026-10-15)
 
 
