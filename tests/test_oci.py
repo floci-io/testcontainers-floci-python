@@ -77,7 +77,7 @@ def test_descriptor() -> None:
     assert OCI.legacy.tls_cert is None
     assert OCI.legacy.init == "/_floci-oci/init"
     assert OCI.log_level_env == "QUARKUS_LOG_CATEGORY__IO_FLOCI_OCI__LEVEL"
-    assert OCI.network_env == "FLOCI_OCI_SERVICES_DOCKER_NETWORK"
+    assert OCI.network_env == "FLOCI_OCI_DOCKER_NETWORK"
     assert OCI.resource_namespace_env == "FLOCI_OCI_DOCKER_RESOURCE_NAMESPACE"
     assert OCI.host_settings == ()
 

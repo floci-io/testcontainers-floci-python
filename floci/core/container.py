@@ -24,6 +24,11 @@ from testcontainers.core.utils import setup_logger
 from testcontainers.core.waiting_utils import WaitStrategy, WaitStrategyTarget
 
 from floci.core.descriptor import NAMESPACE_LABEL, CloudDescriptor, ControlPlanePaths, emulator_name
+from floci.core.environment import (
+    ENVIRONMENT_ALIASES,
+    canonical_environment_key,
+    compatible_environment,
+)
 
 logger = setup_logger(__name__)
 
@@ -95,11 +100,15 @@ class FlociBaseContainer(DockerContainer):
 
     def __init__(self, image: str | None = None, **kwargs: Any) -> None:
         d = self.DESCRIPTOR
+        constructor_env = kwargs.pop("env", None)
         # What each config type last wrote, and the env vars of the config being applied.
         self._config_env: dict[type, dict[str, str]] = {}
         self._recording: dict[str, str] | None = None
+        self._explicit_aliases: dict[str, str] = {}
+        self._written_aliases: dict[str, str] = {}
         super().__init__(image=image or f"{d.image}:latest", **kwargs)
         self._dedicated_network: str | None = None
+        self._dedicated_network_object: Network | None = None
         self._docker_socket: bool | None = None
         # Keep the mount object so a later start removes only the bind we added, not a
         # replacement supplied by the caller through with_volume_mapping().
@@ -110,9 +119,11 @@ class FlociBaseContainer(DockerContainer):
         # Per-path choices where health cannot tell the generations apart (aws, az).
         self._path_choices: dict[str, str] = {}
         self._start_script_command: list[str] | None = None
+        if constructor_env is not None:
+            self.with_envs(**constructor_env)
         self.with_exposed_ports(d.port)
         for key, value in d.default_env.items():
-            self.with_env(key, value)
+            self._set_env(key, value, explicit=False)
         # Sibling containers are named after the resource; a unique namespace per container
         # keeps parallel test runs from colliding and makes leftovers attributable.
         self.with_env(d.resource_namespace_env, f"tc-{uuid.uuid4().hex[:8]}")
@@ -122,6 +133,7 @@ class FlociBaseContainer(DockerContainer):
     # ------------------------------------------------------------------
 
     def start(self: _C) -> _C:
+        self._validate_dedicated_network()
         self._configure_docker_socket()
         self._set_host_settings()
         self._legacy_control_plane = None
@@ -546,6 +558,8 @@ class FlociBaseContainer(DockerContainer):
         this one does not is dropped, back to the cloud's default if it has one. A variable
         set to something else with :meth:`with_env` in between is yours and stays.
         """
+        for canonical in ENVIRONMENT_ALIASES:
+            self._reconcile_alias(canonical)
         written: dict[str, str] = {}
         self._recording = written
         try:
@@ -554,22 +568,101 @@ class FlociBaseContainer(DockerContainer):
             self._recording = None
         defaults = self.DESCRIPTOR.default_env
         for key, value in self._config_env.get(type(config), {}).items():
-            if key in written or self.env.get(key) != value:
+            if (
+                key in written
+                or self.env.get(key) != value
+                or canonical_environment_key(key) in self._explicit_aliases
+            ):
                 continue
             if key in defaults:
                 self.env[key] = defaults[key]
             else:
                 del self.env[key]
         self._config_env[type(config)] = written
+        for canonical in ENVIRONMENT_ALIASES:
+            self._remember_alias(canonical)
         apply_ports = getattr(config, "apply_exposed_ports", None)
         if apply_ports is not None:
             apply_ports(self)
         return self
 
     def with_env(self: _C, key: str, value: str) -> _C:
-        super().with_env(key, value)
-        if self._recording is not None:
-            self._recording[key] = value
+        return self._set_env(key, value, explicit=self._recording is None)
+
+    def with_envs(self: _C, **variables: str) -> _C:
+        """Apply caller settings atomically with respect to network validation."""
+        normalized = compatible_environment(variables)
+        for key, value in normalized.items():
+            self._validate_network_value(canonical_environment_key(key), value)
+        for key, value in normalized.items():
+            self.with_env(key, value)
+        return self
+
+    def _validate_network_value(self, key: str, value: str) -> None:
+        if (
+            self._dedicated_network is not None
+            and key == canonical_environment_key(self.DESCRIPTOR.network_env)
+            and value != self._dedicated_network
+        ):
+            raise ValueError("Docker network setting conflicts with the dedicated network")
+
+    def _validate_dedicated_network(self) -> None:
+        if self._dedicated_network is None:
+            return
+        canonical = canonical_environment_key(self.DESCRIPTOR.network_env)
+        for key in (canonical, ENVIRONMENT_ALIASES.get(canonical, canonical)):
+            if self.env.get(key) != self._dedicated_network:
+                raise ValueError("Docker network setting conflicts with the dedicated network")
+        if self._network is not self._dedicated_network_object:
+            raise ValueError("Attached network conflicts with the dedicated network")
+
+    def _remember_alias(self, canonical: str) -> None:
+        for name in (canonical, ENVIRONMENT_ALIASES[canonical]):
+            value = self.env.get(name)
+            if value is None:
+                self._written_aliases.pop(name, None)
+            else:
+                self._written_aliases[name] = value
+
+    def _reconcile_alias(self, canonical: str, *, synchronize: bool = True) -> None:
+        legacy = ENVIRONMENT_ALIASES[canonical]
+        canonical_value = self.env.get(canonical)
+        legacy_value = self.env.get(legacy)
+        if canonical_value is None and legacy_value is None:
+            self._explicit_aliases.pop(canonical, None)
+            self._remember_alias(canonical)
+            return
+        if canonical_value is not None and canonical_value != self._written_aliases.get(canonical):
+            value = canonical_value
+        elif legacy_value is not None and legacy_value != self._written_aliases.get(legacy):
+            value = legacy_value
+        else:
+            return
+        if synchronize:
+            self._validate_network_value(canonical, value)
+        self._explicit_aliases[canonical] = value
+        if synchronize:
+            super().with_env(canonical, value)
+            super().with_env(legacy, value)
+            self._remember_alias(canonical)
+
+    def _set_env(self: _C, key: str, value: str, *, explicit: bool) -> _C:
+        canonical = canonical_environment_key(key)
+        if explicit:
+            self._validate_network_value(canonical, value)
+        if canonical in ENVIRONMENT_ALIASES:
+            self._reconcile_alias(canonical, synchronize=not explicit)
+        if canonical in ENVIRONMENT_ALIASES and not explicit:
+            value = self._explicit_aliases.get(canonical, value)
+        self._validate_network_value(canonical, value)
+        if canonical in ENVIRONMENT_ALIASES and explicit:
+            self._explicit_aliases[canonical] = value
+        for name, setting in compatible_environment({canonical: value}).items():
+            super().with_env(name, setting)
+            if self._recording is not None:
+                self._recording[name] = setting
+        if canonical in ENVIRONMENT_ALIASES:
+            self._remember_alias(canonical)
         return self
 
     def with_docker_socket(self: _C, enabled: bool) -> _C:
@@ -590,11 +683,23 @@ class FlociBaseContainer(DockerContainer):
         return self.DESCRIPTOR.docker_socket_required(self.env)
 
     def with_dedicated_network(self: _C) -> _C:
-        """Create an isolated Docker network shared with the containers the emulator spawns."""
+        """Create an isolated network; conflicting explicit network settings are rejected."""
+        if self._dedicated_network is not None:
+            self._validate_dedicated_network()
+            return self
+        canonical = canonical_environment_key(self.DESCRIPTOR.network_env)
+        if any(
+            key in self.env for key in (canonical, ENVIRONMENT_ALIASES.get(canonical, canonical))
+        ):
+            raise ValueError(
+                "Explicit Docker network settings conflict with creating a dedicated network"
+            )
         network_name = f"floci-{uuid.uuid4().hex[:8]}"
+        network = Network(docker_network_kw={"name": network_name})
+        self.with_network(network)
         self._dedicated_network = network_name
-        self.with_network(Network(docker_network_kw={"name": network_name}))
-        self.with_env(self.DESCRIPTOR.network_env, network_name)
+        self._dedicated_network_object = network
+        self._set_env(self.DESCRIPTOR.network_env, network_name, explicit=False)
         return self
 
     def with_resource_namespace(self: _C, namespace: str) -> _C:

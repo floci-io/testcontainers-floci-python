@@ -158,7 +158,7 @@ class CloudDescriptor:
     @property
     def network_env(self) -> str:
         """Env var naming the Docker network sibling containers join."""
-        return f"{self.env_prefix}SERVICES_DOCKER_NETWORK"
+        return f"{self.env_prefix}DOCKER_NETWORK"
 
     @property
     def resource_namespace_env(self) -> str:
