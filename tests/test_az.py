@@ -25,12 +25,17 @@ from floci.az.config import (
 from floci.core import FlociBaseContainer
 from tests.https import https_status
 from tests.images import AZ_TEST_IMAGE
+from tests.service_defaults import default_environment
 
 MOCKED_BY_DEFAULT = {"ACI", "CONTAINER_APPS", "SERVICE_BUS", "VM"}
 
 # Token, has a mock switch, mocked by default: the emulator's ServicesConfig
 # (floci-az, config/EmulatorConfig.java). SQL's deprecated mock switch is not modelled.
 SERVICES = {
+    "AUTHORIZATION": (False, False),
+    "DEPLOYMENTS": (False, False),
+    "MANAGEMENT_GROUPS": (False, False),
+    "RESOURCE_GRAPH": (False, False),
     "ACI": (True, True),
     "ACR": (True, False),
     "AKS": (True, False),
@@ -208,8 +213,8 @@ def test_every_config_has_a_fluent_method(config: type[AzServiceConfig]) -> None
     assert c.env[f"FLOCI_AZ_SERVICES_{config.TOKEN}_ENABLED"] == "false"
 
 
-def test_simple_service_emits_only_enabled() -> None:
-    assert env_of(BlobConfig()) == {"FLOCI_AZ_SERVICES_BLOB_ENABLED": "true"}
+def test_blob_defaults_match_the_java_contract() -> None:
+    assert env_of(BlobConfig()) == default_environment("az", BlobConfig)
 
 
 def test_cosmos_settings() -> None:
@@ -217,6 +222,9 @@ def test_cosmos_settings() -> None:
         "FLOCI_AZ_SERVICES_COSMOS_ENABLED": "true",
         "FLOCI_AZ_SERVICES_COSMOS_MOCKED": "false",
         "FLOCI_AZ_SERVICES_COSMOS_ENGINES_STARTUP": "on-demand",
+        "FLOCI_AZ_SERVICES_COSMOS_ENGINES_DEFAULT_API": "nosql",
+        "FLOCI_AZ_SERVICES_COSMOS_ENGINES_NOSQL_ENABLED": "false",
+        "FLOCI_AZ_SERVICES_COSMOS_ENGINES_TABLE_ENABLED": "false",
         "FLOCI_AZ_SERVICES_COSMOS_ENGINES_MONGODB_ENABLED": "false",
         "FLOCI_AZ_SERVICES_COSMOS_ENGINES_POSTGRESQL_ENABLED": "false",
         "FLOCI_AZ_SERVICES_COSMOS_ENGINES_CASSANDRA_ENABLED": "false",
@@ -228,10 +236,7 @@ def test_cosmos_settings() -> None:
 
 
 def test_sql_settings() -> None:
-    assert env_of(SqlConfig()) == {
-        "FLOCI_AZ_SERVICES_SQL_ENABLED": "true",
-        "FLOCI_AZ_SERVICES_SQL_ACCEPT_EULA": "N",
-    }
+    assert env_of(SqlConfig()) == default_environment("az", SqlConfig)
     env = env_of(SqlConfig(data_plane_provider="MANAGED", accept_eula="Y"))
     assert env["FLOCI_AZ_SERVICES_SQL_DATA_PLANE_PROVIDER"] == "managed"
     assert env["FLOCI_AZ_SERVICES_SQL_ACCEPT_EULA"] == "Y"

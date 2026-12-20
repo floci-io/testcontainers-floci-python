@@ -11,6 +11,15 @@ Setting = Callable[[str], Optional[str]]
 
 
 @dataclass(frozen=True)
+class ConfigFile:
+    """Inline service content copied before the emulator's original command starts."""
+
+    environment_key: str
+    path: str
+    content: str
+
+
+@dataclass(frozen=True)
 class SocketService:
     """A service that spawns sibling containers and therefore needs the host Docker socket.
 

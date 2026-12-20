@@ -13,9 +13,10 @@ import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Sequence
+from pathlib import PurePosixPath
 from typing import Any, ClassVar, Protocol, TypeVar
 
-from docker.errors import ImageNotFound
+from docker.errors import APIError, ImageNotFound, NotFound
 from testcontainers.core.config import ConnectionMode
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.docker_client import DockerClient
@@ -23,7 +24,13 @@ from testcontainers.core.network import Network
 from testcontainers.core.utils import setup_logger
 from testcontainers.core.waiting_utils import WaitStrategy, WaitStrategyTarget
 
-from floci.core.descriptor import NAMESPACE_LABEL, CloudDescriptor, ControlPlanePaths, emulator_name
+from floci.core.descriptor import (
+    NAMESPACE_LABEL,
+    CloudDescriptor,
+    ConfigFile,
+    ControlPlanePaths,
+    emulator_name,
+)
 from floci.core.environment import (
     ENVIRONMENT_ALIASES,
     canonical_environment_key,
@@ -104,11 +111,20 @@ class FlociBaseContainer(DockerContainer):
         # What each config type last wrote, and the env vars of the config being applied.
         self._config_env: dict[type, dict[str, str]] = {}
         self._recording: dict[str, str] | None = None
+        self._config_files: dict[type, list[ConfigFile]] = {}
+        self._explicit_file_paths: dict[str, str] = {}
+        self._written_file_paths: dict[str, str] = {}
+        self._wrapper_needs_base_url = False
+        self._service_configs: dict[type, ServiceConfig] = {}
+        self._managed_ports: set[str] = set()
+        self._explicit_ports: set[str] = set()
+        self._recording_ports: set[str] | None = None
         self._explicit_aliases: dict[str, str] = {}
         self._written_aliases: dict[str, str] = {}
         super().__init__(image=image or f"{d.image}:latest", **kwargs)
         self._dedicated_network: str | None = None
         self._dedicated_network_object: Network | None = None
+        self._dedicated_network_created = False
         self._docker_socket: bool | None = None
         # Keep the mount object so a later start removes only the bind we added, not a
         # replacement supplied by the caller through with_volume_mapping().
@@ -134,6 +150,7 @@ class FlociBaseContainer(DockerContainer):
 
     def start(self: _C) -> _C:
         self._validate_dedicated_network()
+        self._refresh_config_ports()
         self._configure_docker_socket()
         self._set_host_settings()
         self._legacy_control_plane = None
@@ -145,15 +162,24 @@ class FlociBaseContainer(DockerContainer):
         self._prepare_base_url_wrapper()
         self.waiting_for(_ControlPlaneWait(self).with_startup_timeout(self.STARTUP_TIMEOUT))
         try:
+            if self._dedicated_network_object is not None and not self._dedicated_network_created:
+                self._dedicated_network_object.create()
+                self._dedicated_network_created = True
             super().start()
+            if self.needs_https_wait():
+                self._wait_for_https()
+        except BaseException:
+            try:
+                self.stop()
+            except Exception as cleanup_error:
+                logger.warning("Cleanup after failed startup also failed: %s", cleanup_error)
+            raise
         finally:
             if had_entrypoint:
                 self._kwargs["entrypoint"] = orig_entrypoint
             else:
                 self._kwargs.pop("entrypoint", None)
             self._command = orig_command
-        if self.needs_https_wait():
-            self._wait_for_https()
         return self
 
     def _configure_docker_socket(self) -> None:
@@ -172,9 +198,12 @@ class FlociBaseContainer(DockerContainer):
         """Wrap container startup so ``base_url_env`` gets the mapped endpoint before boot."""
         d = self.DESCRIPTOR
         self._start_script_command = None
-        if d.base_url_env is None or d.base_url_env in self.env:
-            return
-        if d.hostname_env is not None and d.hostname_env in self.env:
+        self._wrapper_needs_base_url = (
+            d.base_url_env is not None
+            and d.base_url_env not in self.env
+            and (d.hostname_env is None or d.hostname_env not in self.env)
+        )
+        if not self._wrapper_needs_base_url and not self._active_config_files():
             return
 
         has_explicit_entrypoint = (
@@ -189,6 +218,10 @@ class FlociBaseContainer(DockerContainer):
                     self.get_docker_client().client, self.image, self._kwargs.get("platform")
                 )
             except Exception as exc:
+                if self._active_config_files():
+                    raise RuntimeError(
+                        "Cannot prepare inline service files before startup"
+                    ) from exc
                 logger.warning(
                     "could not inspect image %s; starting without the mapped base URL: %s",
                     self.image,
@@ -201,6 +234,8 @@ class FlociBaseContainer(DockerContainer):
 
         original = [*entrypoint, *cmd]
         if not original:
+            if self._active_config_files():
+                raise ValueError("Inline service files require a container startup command")
             return
 
         self._start_script_command = original
@@ -214,9 +249,25 @@ class FlociBaseContainer(DockerContainer):
     def _inject_start_script(self) -> None:
         """Write the start script and ready marker once the container's mapped port is known."""
         d = self.DESCRIPTOR
-        if self._start_script_command is None or d.base_url_env is None:
+        if self._start_script_command is None:
             return
-        script = start_script(d.base_url_env, self.get_endpoint(), self._start_script_command)
+        if self._wrapper_needs_base_url and d.base_url_env is not None:
+            script = start_script(d.base_url_env, self.get_endpoint(), self._start_script_command)
+        else:
+            command = " ".join(shlex.quote(arg) for arg in self._start_script_command)
+            script = f"#!/bin/sh\nexec {command}\n"
+        for file in self._active_config_files():
+            path = PurePosixPath(file.path)
+            if not path.is_absolute() or ".." in path.parts or path.name in {"", "/"}:
+                raise ValueError("Inline configuration needs an absolute container file path")
+            content = file.content.encode("utf-8")
+            archive = io.BytesIO()
+            with tarfile.open(fileobj=archive, mode="w") as tar:
+                info = tarfile.TarInfo(name=str(path).lstrip("/"))
+                info.size = len(content)
+                info.mode = 0o644
+                tar.addfile(info, io.BytesIO(content))
+            self.get_wrapped_container().put_archive("/", archive.getvalue())
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w") as tar:
             for name, content, mode in (
@@ -270,9 +321,19 @@ class FlociBaseContainer(DockerContainer):
         siblings too.
         """
         namespace = self.env.get(self.DESCRIPTOR.resource_namespace_env)
-        super().stop(force=force, delete_volume=delete_volume)
-        if namespace:
-            _remove_siblings(namespace)
+        try:
+            super().stop(force=force, delete_volume=delete_volume)
+        finally:
+            try:
+                if namespace:
+                    _remove_siblings(namespace)
+            finally:
+                if self._dedicated_network_created and self._dedicated_network_object is not None:
+                    try:
+                        self._dedicated_network_object.remove()
+                    except NotFound:
+                        pass
+                    self._dedicated_network_created = False
 
     def _set_host_settings(self) -> None:
         """Point every unset host setting of an enabled service at the Docker host.
@@ -558,6 +619,7 @@ class FlociBaseContainer(DockerContainer):
         this one does not is dropped, back to the cloud's default if it has one. A variable
         set to something else with :meth:`with_env` in between is yours and stays.
         """
+        self._reconcile_file_paths()
         for canonical in ENVIRONMENT_ALIASES:
             self._reconcile_alias(canonical)
         written: dict[str, str] = {}
@@ -572,6 +634,7 @@ class FlociBaseContainer(DockerContainer):
                 key in written
                 or self.env.get(key) != value
                 or canonical_environment_key(key) in self._explicit_aliases
+                or key in self._explicit_file_paths
             ):
                 continue
             if key in defaults:
@@ -579,15 +642,75 @@ class FlociBaseContainer(DockerContainer):
             else:
                 del self.env[key]
         self._config_env[type(config)] = written
+        file_provider = getattr(config, "container_files", None)
+        self._config_files[type(config)] = list(file_provider()) if file_provider else []
         for canonical in ENVIRONMENT_ALIASES:
             self._remember_alias(canonical)
-        apply_ports = getattr(config, "apply_exposed_ports", None)
-        if apply_ports is not None:
-            apply_ports(self)
+        self._service_configs[type(config)] = config
+        self._refresh_config_ports()
         return self
 
+    def with_exposed_ports(self: _C, *ports: int | str) -> _C:
+        if self._recording_ports is not None:
+            self._recording_ports.update(str(port).removesuffix("/tcp") for port in ports)
+            return self
+        self._explicit_ports.update(str(port).removesuffix("/tcp") for port in ports)
+        super().with_exposed_ports(*(str(port).removesuffix("/tcp") for port in ports))
+        return self
+
+    def with_bind_ports(self: _C, container: int | str, host: int | str | None = None) -> _C:
+        port = str(container)
+        if isinstance(host, str) and "/" in host:
+            host_port, _, protocol = host.partition("/")
+            try:
+                host = int(host_port)
+            except ValueError:
+                raise APIError(f"Host port '{host_port}' is not an integer.") from None
+            _, separator, container_protocol = port.partition("/")
+            if separator and container_protocol != protocol:
+                raise APIError("Container protocol does not match host protocol")
+            if not separator and protocol:
+                port = f"{port}/{protocol}"
+        port = port.removesuffix("/tcp")
+        super().with_bind_ports(port, host)
+        self._explicit_ports.add(port)
+        return self
+
+    def _refresh_config_ports(self) -> None:
+        wanted: set[str] = set()
+        self._recording_ports = wanted
+        try:
+            for config in self._service_configs.values():
+                enabled_key = next(
+                    (
+                        key
+                        for key in self._config_env.get(type(config), {})
+                        if key.endswith("_ENABLED")
+                    ),
+                    None,
+                )
+                if enabled_key and self.env.get(enabled_key, "true").lower() == "false":
+                    continue
+                apply_ports = getattr(config, "apply_exposed_ports", None)
+                if apply_ports is not None:
+                    apply_ports(self)
+        finally:
+            self._recording_ports = None
+        for port in self._managed_ports - wanted:
+            if port not in self._explicit_ports and self.ports.get(port) is None:
+                self.ports.pop(port, None)
+        for port in wanted:
+            if port not in self.ports:
+                super().with_exposed_ports(port)
+        self._managed_ports = wanted
+
     def with_env(self: _C, key: str, value: str) -> _C:
-        return self._set_env(key, value, explicit=self._recording is None)
+        self._set_env(
+            key, value, explicit=self._recording is None and self._recording_ports is None
+        )
+        if self._recording is None and self._recording_ports is None:
+            self._refresh_config_ports()
+        return self
 
     def with_envs(self: _C, **variables: str) -> _C:
         """Apply caller settings atomically with respect to network validation."""
@@ -615,6 +738,11 @@ class FlociBaseContainer(DockerContainer):
                 raise ValueError("Docker network setting conflicts with the dedicated network")
         if self._network is not self._dedicated_network_object:
             raise ValueError("Attached network conflicts with the dedicated network")
+        if (
+            self._dedicated_network_object is not None
+            and self._dedicated_network_object.name != self._dedicated_network
+        ):
+            raise ValueError("Physical network name conflicts with the dedicated network")
 
     def _remember_alias(self, canonical: str) -> None:
         for name in (canonical, ENVIRONMENT_ALIASES[canonical]):
@@ -646,8 +774,39 @@ class FlociBaseContainer(DockerContainer):
             super().with_env(legacy, value)
             self._remember_alias(canonical)
 
+    def _file_environment_keys(self) -> set[str]:
+        return {
+            self.DESCRIPTOR.env_prefix + "SERVICES_COMPUTE_IMAGE_CATALOG_PATH",
+            self.DESCRIPTOR.env_prefix + "SERVICES_ENTRA_SEED_FILE",
+            self.DESCRIPTOR.env_prefix + "SERVICES_SERVICE_BUS_TOPOLOGY_FILE",
+        }
+
+    def _reconcile_file_paths(self) -> None:
+        for key in self._file_environment_keys():
+            value = self.env.get(key)
+            if value is None:
+                self._explicit_file_paths.pop(key, None)
+            elif value != self._written_file_paths.get(key):
+                self._explicit_file_paths[key] = value
+
+    def _active_config_files(self) -> list[ConfigFile]:
+        self._reconcile_file_paths()
+        return [
+            file
+            for files in self._config_files.values()
+            for file in files
+            if self.env.get(file.environment_key) == file.path
+            and file.environment_key not in self._explicit_file_paths
+        ]
+
     def _set_env(self: _C, key: str, value: str, *, explicit: bool) -> _C:
         canonical = canonical_environment_key(key)
+        if key in self._file_environment_keys():
+            if explicit:
+                self._explicit_file_paths[key] = value
+            else:
+                value = self._explicit_file_paths.get(key, value)
+                self._written_file_paths[key] = value
         if explicit:
             self._validate_network_value(canonical, value)
         if canonical in ENVIRONMENT_ALIASES:
@@ -695,7 +854,8 @@ class FlociBaseContainer(DockerContainer):
                 "Explicit Docker network settings conflict with creating a dedicated network"
             )
         network_name = f"floci-{uuid.uuid4().hex[:8]}"
-        network = Network(docker_network_kw={"name": network_name})
+        network = Network()
+        network.name = network_name
         self.with_network(network)
         self._dedicated_network = network_name
         self._dedicated_network_object = network

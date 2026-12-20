@@ -1,5 +1,6 @@
 from floci.gcp.config.services import (
     BigQueryConfig,
+    CloudBillingConfig,
     CloudFunctionsConfig,
     CloudRunConfig,
     CloudSqlConfig,
@@ -29,6 +30,7 @@ from floci.gcp.config.services import (
 from floci.gcp.config.top_level import TlsConfig
 
 SERVICE_CONFIGS: tuple[type[GcpServiceConfig], ...] = (
+    CloudBillingConfig,
     BigQueryConfig,
     CloudFunctionsConfig,
     CloudRunConfig,
@@ -57,6 +59,7 @@ SERVICE_CONFIGS: tuple[type[GcpServiceConfig], ...] = (
 """Every service config of the GCP emulator."""
 
 __all__ = [
+    "CloudBillingConfig",
     "SERVICE_CONFIGS",
     "BigQueryConfig",
     "CloudFunctionsConfig",

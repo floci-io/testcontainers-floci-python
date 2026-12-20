@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from floci.az.config import SERVICE_CONFIGS
 from floci.az.config.services import (
     AciConfig,
     AcrConfig,
@@ -11,9 +12,11 @@ from floci.az.config.services import (
     ApimConfig,
     AppConfigConfig,
     ArmConfig,
+    AuthorizationConfig,
     BlobConfig,
     ContainerAppsConfig,
     CosmosConfig,
+    DeploymentsConfig,
     EmailConfig,
     EntraConfig,
     EventGridConfig,
@@ -22,6 +25,7 @@ from floci.az.config.services import (
     GraphConfig,
     KeyVaultConfig,
     ManagedIdentityConfig,
+    ManagementGroupsConfig,
     MariaDbConfig,
     MonitorConfig,
     MySqlConfig,
@@ -30,6 +34,7 @@ from floci.az.config.services import (
     PostgresConfig,
     QueueConfig,
     RedisConfig,
+    ResourceGraphConfig,
     ServiceBusConfig,
     SignalRConfig,
     SqlConfig,
@@ -337,4 +342,26 @@ class FlociAzContainer(FlociBaseContainer):
 
     def with_vm_config(self, config: VmConfig) -> FlociAzContainer:
         self.with_service_config(config)
+        return self
+
+    def with_authorization_config(self, config: AuthorizationConfig) -> FlociAzContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_deployments_config(self, config: DeploymentsConfig) -> FlociAzContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_management_groups_config(self, config: ManagementGroupsConfig) -> FlociAzContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_resource_graph_config(self, config: ResourceGraphConfig) -> FlociAzContainer:
+        self.with_service_config(config)
+        return self
+
+    def disable_all_services(self) -> FlociAzContainer:
+        """Disable every registered service configuration."""
+        for factory in SERVICE_CONFIGS:
+            self.with_service_config(factory(enabled=False))
         return self

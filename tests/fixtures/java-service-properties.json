@@ -1,0 +1,1270 @@
+[
+  {
+    "cloud": "oci",
+    "class": "FunctionsConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "oci",
+    "class": "FunctionsConfig",
+    "field": "server_image",
+    "value": "configured-value",
+    "setting": "SERVER_IMAGE",
+    "expression": "self.server_image"
+  },
+  {
+    "cloud": "oci",
+    "class": "FunctionsConfig",
+    "field": "server_base_port",
+    "value": 1234,
+    "setting": "SERVER_BASE_PORT",
+    "expression": "self.server_base_port"
+  },
+  {
+    "cloud": "oci",
+    "class": "FunctionsConfig",
+    "field": "server_base_port",
+    "value": 1234,
+    "setting": "SERVER_MAX_PORT",
+    "expression": "self.server_base_port + self.server_ports_count - 1"
+  },
+  {
+    "cloud": "oci",
+    "class": "FunctionsConfig",
+    "field": "server_ports_count",
+    "value": 1234,
+    "setting": "SERVER_MAX_PORT",
+    "expression": "self.server_base_port + self.server_ports_count - 1"
+  },
+  {
+    "cloud": "oci",
+    "class": "FunctionsConfig",
+    "field": "startup_timeout_seconds",
+    "value": 1234,
+    "setting": "STARTUP_TIMEOUT_SECONDS",
+    "expression": "self.startup_timeout_seconds"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "api_server_base_port",
+    "value": 1234,
+    "setting": "API_SERVER_BASE_PORT",
+    "expression": "self.api_server_base_port"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "api_server_base_port",
+    "value": 1234,
+    "setting": "API_SERVER_MAX_PORT",
+    "expression": "self.api_server_base_port + self.api_server_ports_count - 1"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "api_server_ports_count",
+    "value": 1234,
+    "setting": "API_SERVER_MAX_PORT",
+    "expression": "self.api_server_base_port + self.api_server_ports_count - 1"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "kubeconfig_auth",
+    "value": "configured-value",
+    "setting": "KUBECONFIG_AUTH",
+    "expression": "self.kubeconfig_auth"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "endpoint_mode",
+    "value": "configured-value",
+    "setting": "ENDPOINT_MODE",
+    "expression": "self.endpoint_mode"
+  },
+  {
+    "cloud": "oci",
+    "class": "OkeConfig",
+    "field": "ready_timeout_seconds",
+    "value": 1234,
+    "setting": "READY_TIMEOUT_SECONDS",
+    "expression": "self.ready_timeout_seconds"
+  },
+  {
+    "cloud": "oci",
+    "class": "PsqlConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "oci",
+    "class": "PsqlConfig",
+    "field": "image",
+    "value": "configured-value",
+    "setting": "IMAGE",
+    "expression": "self.image"
+  },
+  {
+    "cloud": "oci",
+    "class": "PsqlConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "BASE_PORT",
+    "expression": "self.base_port"
+  },
+  {
+    "cloud": "oci",
+    "class": "PsqlConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "oci",
+    "class": "PsqlConfig",
+    "field": "ports_count",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "oci",
+    "class": "PsqlConfig",
+    "field": "ready_timeout_seconds",
+    "value": 1234,
+    "setting": "READY_TIMEOUT_SECONDS",
+    "expression": "self.ready_timeout_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "operation_delay_ms",
+    "value": 1234,
+    "setting": "OPERATION_DELAY_MS",
+    "expression": "self.operation_delay_ms"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "mock",
+    "value": false,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "instance_resource_limits",
+    "value": false,
+    "setting": "INSTANCE_RESOURCE_LIMITS",
+    "expression": "self.instance_resource_limits"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "allow_privileged_containers",
+    "value": true,
+    "setting": "ALLOW_PRIVILEGED_CONTAINERS",
+    "expression": "self.allow_privileged_containers"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "reconcile_containers_on_startup",
+    "value": false,
+    "setting": "RECONCILE_CONTAINERS_ON_STARTUP",
+    "expression": "self.reconcile_containers_on_startup"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "launch_timeout",
+    "value": "duration",
+    "setting": "LAUNCH_TIMEOUT",
+    "expression": "_duration(self.launch_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "startup_script_timeout",
+    "value": "duration",
+    "setting": "STARTUP_SCRIPT_TIMEOUT",
+    "expression": "_duration(self.startup_script_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "shutdown_script_timeout",
+    "value": "duration",
+    "setting": "SHUTDOWN_SCRIPT_TIMEOUT",
+    "expression": "_duration(self.shutdown_script_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "metadata_server_enabled",
+    "value": false,
+    "setting": "METADATA_SERVER_ENABLED",
+    "expression": "self.metadata_server_enabled"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "metadata_server_default_wait_timeout",
+    "value": "duration",
+    "setting": "METADATA_SERVER_DEFAULT_WAIT_TIMEOUT",
+    "expression": "_duration(self.metadata_server_default_wait_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "image_catalog_path",
+    "value": "configured-value",
+    "setting": "IMAGE_CATALOG_PATH",
+    "expression": "self.image_catalog_path or '/tmp/floci-compute-image-catalog.json'"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "docker_network",
+    "value": "configured-value",
+    "setting": "DOCKER_NETWORK",
+    "expression": "self.docker_network"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ComputeConfig",
+    "field": "regions",
+    "value": [
+      "first",
+      "second"
+    ],
+    "setting": "REGIONS",
+    "expression": "','.join(self.regions)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "BigQueryConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "gcp",
+    "class": "BigQueryConfig",
+    "field": "upload_session_idle_timeout_seconds",
+    "value": 1234,
+    "setting": "UPLOAD_SESSION_IDLE_TIMEOUT_SECONDS",
+    "expression": "self.upload_session_idle_timeout_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "BigQueryConfig",
+    "field": "upload_session_sweep_interval_seconds",
+    "value": 1234,
+    "setting": "UPLOAD_SESSION_SWEEP_INTERVAL_SECONDS",
+    "expression": "self.upload_session_sweep_interval_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "BigQueryConfig",
+    "field": "duck_default_image",
+    "value": "configured-value",
+    "setting": "DUCK_DEFAULT_IMAGE",
+    "expression": "self.duck_default_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "BigQueryConfig",
+    "field": "duck_url",
+    "value": "configured-value",
+    "setting": "DUCK_URL",
+    "expression": "self.duck_url"
+  },
+  {
+    "cloud": "gcp",
+    "class": "BigQueryConfig",
+    "field": "duck_callback_url",
+    "value": "configured-value",
+    "setting": "DUCK_CALLBACK_URL",
+    "expression": "self.duck_callback_url"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "default_port",
+    "value": 1234,
+    "setting": "EXECUTION_DEFAULT_PORT",
+    "expression": "self.default_port"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "startup_timeout",
+    "value": "duration",
+    "setting": "EXECUTION_STARTUP_TIMEOUT",
+    "expression": "_duration(self.startup_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "request_timeout",
+    "value": "duration",
+    "setting": "EXECUTION_REQUEST_TIMEOUT",
+    "expression": "_duration(self.request_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "operation_timeout",
+    "value": "duration",
+    "setting": "EXECUTION_OPERATION_TIMEOUT",
+    "expression": "_duration(self.operation_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "cleanup_timeout",
+    "value": "duration",
+    "setting": "EXECUTION_CLEANUP_TIMEOUT",
+    "expression": "_duration(self.cleanup_timeout)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "max_worker_instances",
+    "value": 1234,
+    "setting": "EXECUTION_MAX_WORKER_INSTANCES",
+    "expression": "self.max_worker_instances"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "url_host_suffix",
+    "value": "configured-value",
+    "setting": "EXECUTION_URL_HOST_SUFFIX",
+    "expression": "self.url_host_suffix"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudRunConfig",
+    "field": "security_opts",
+    "value": [
+      "first",
+      "second"
+    ],
+    "setting": "EXECUTION_SECURITY_OPTS",
+    "expression": "','.join(self.security_opts)"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "postgres15_image",
+    "value": "configured-value",
+    "setting": "POSTGRES15_IMAGE",
+    "expression": "self.postgres15_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "postgres16_image",
+    "value": "configured-value",
+    "setting": "POSTGRES16_IMAGE",
+    "expression": "self.postgres16_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "postgres17_image",
+    "value": "configured-value",
+    "setting": "POSTGRES17_IMAGE",
+    "expression": "self.postgres17_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "postgres18_image",
+    "value": "configured-value",
+    "setting": "POSTGRES18_IMAGE",
+    "expression": "self.postgres18_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "mysql80_image",
+    "value": "configured-value",
+    "setting": "MYSQL80_IMAGE",
+    "expression": "self.mysql80_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "mysql84_image",
+    "value": "configured-value",
+    "setting": "MYSQL84_IMAGE",
+    "expression": "self.mysql84_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "CloudSqlConfig",
+    "field": "startup_timeout_seconds",
+    "value": 1234,
+    "setting": "STARTUP_TIMEOUT_SECONDS",
+    "expression": "self.startup_timeout_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GcsConfig",
+    "field": "upload_session_idle_timeout_seconds",
+    "value": 1234,
+    "setting": "UPLOAD_SESSION_IDLE_TIMEOUT_SECONDS",
+    "expression": "self.upload_session_idle_timeout_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GcsConfig",
+    "field": "upload_session_sweep_interval_seconds",
+    "value": 1234,
+    "setting": "UPLOAD_SESSION_SWEEP_INTERVAL_SECONDS",
+    "expression": "self.upload_session_sweep_interval_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GcsConfig",
+    "field": "soft_delete_sweep_interval_seconds",
+    "value": 1234,
+    "setting": "SOFT_DELETE_SWEEP_INTERVAL_SECONDS",
+    "expression": "self.soft_delete_sweep_interval_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "api_server_base_port",
+    "value": 1234,
+    "setting": "API_SERVER_BASE_PORT",
+    "expression": "self.api_server_base_port"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "api_server_base_port",
+    "value": 1234,
+    "setting": "API_SERVER_MAX_PORT",
+    "expression": "self.api_server_base_port + self.api_server_ports_count - 1"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "api_server_ports_count",
+    "value": 1234,
+    "setting": "API_SERVER_MAX_PORT",
+    "expression": "self.api_server_base_port + self.api_server_ports_count - 1"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "keep_running_on_shutdown",
+    "value": true,
+    "setting": "KEEP_RUNNING_ON_SHUTDOWN",
+    "expression": "self.keep_running_on_shutdown"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "endpoint_mode",
+    "value": "configured-value",
+    "setting": "ENDPOINT_MODE",
+    "expression": "self.endpoint_mode"
+  },
+  {
+    "cloud": "gcp",
+    "class": "GkeConfig",
+    "field": "docker_network",
+    "value": "configured-value",
+    "setting": "DOCKER_NETWORK",
+    "expression": "self.docker_network"
+  },
+  {
+    "cloud": "gcp",
+    "class": "IamConfig",
+    "field": "authorization_mode",
+    "value": "configured-value",
+    "setting": "AUTHORIZATION_MODE",
+    "expression": "self.authorization_mode"
+  },
+  {
+    "cloud": "gcp",
+    "class": "IamConfig",
+    "field": "bootstrap_admin_member",
+    "value": "configured-value",
+    "setting": "BOOTSTRAP_ADMIN_MEMBER",
+    "expression": "self.bootstrap_admin_member"
+  },
+  {
+    "cloud": "gcp",
+    "class": "KafkaConfig",
+    "field": "mock",
+    "value": true,
+    "setting": "MOCK",
+    "expression": "self.mock"
+  },
+  {
+    "cloud": "gcp",
+    "class": "KafkaConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "KafkaConfig",
+    "field": "connect_image",
+    "value": "configured-value",
+    "setting": "CONNECT_IMAGE",
+    "expression": "self.connect_image"
+  },
+  {
+    "cloud": "gcp",
+    "class": "KafkaConfig",
+    "field": "docker_network",
+    "value": "configured-value",
+    "setting": "DOCKER_NETWORK",
+    "expression": "self.docker_network"
+  },
+  {
+    "cloud": "gcp",
+    "class": "SchedulerConfig",
+    "field": "invocation_enabled",
+    "value": false,
+    "setting": "INVOCATION_ENABLED",
+    "expression": "self.invocation_enabled"
+  },
+  {
+    "cloud": "gcp",
+    "class": "SchedulerConfig",
+    "field": "tick_interval_seconds",
+    "value": 1234,
+    "setting": "TICK_INTERVAL_SECONDS",
+    "expression": "self.tick_interval_seconds"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ServiceUsageConfig",
+    "field": "enforcement_enabled",
+    "value": true,
+    "setting": "ENFORCEMENT_ENABLED",
+    "expression": "self.enforcement_enabled"
+  },
+  {
+    "cloud": "gcp",
+    "class": "ServiceUsageConfig",
+    "field": "default_enabled",
+    "value": [
+      "first",
+      "second"
+    ],
+    "setting": "DEFAULT_ENABLED",
+    "expression": "','.join(self.default_enabled)"
+  },
+  {
+    "cloud": "az",
+    "class": "AciConfig",
+    "field": "mocked",
+    "value": false,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "AciConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "BASE_PORT",
+    "expression": "self.base_port"
+  },
+  {
+    "cloud": "az",
+    "class": "AciConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "AciConfig",
+    "field": "ports_count",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "AcrConfig",
+    "field": "mocked",
+    "value": true,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "AcrConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "az",
+    "class": "AcrConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "BASE_PORT",
+    "expression": "self.base_port"
+  },
+  {
+    "cloud": "az",
+    "class": "AcrConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "AcrConfig",
+    "field": "ports_count",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "AksConfig",
+    "field": "mocked",
+    "value": true,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "AksConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "az",
+    "class": "AksConfig",
+    "field": "api_server_base_port",
+    "value": 1234,
+    "setting": "API_SERVER_BASE_PORT",
+    "expression": "self.api_server_base_port"
+  },
+  {
+    "cloud": "az",
+    "class": "AksConfig",
+    "field": "api_server_base_port",
+    "value": 1234,
+    "setting": "API_SERVER_MAX_PORT",
+    "expression": "self.api_server_base_port + self.api_server_ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "AksConfig",
+    "field": "api_server_ports_count",
+    "value": 1234,
+    "setting": "API_SERVER_MAX_PORT",
+    "expression": "self.api_server_base_port + self.api_server_ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "AksConfig",
+    "field": "keep_running_on_shutdown",
+    "value": true,
+    "setting": "KEEP_RUNNING_ON_SHUTDOWN",
+    "expression": "self.keep_running_on_shutdown"
+  },
+  {
+    "cloud": "az",
+    "class": "ArmConfig",
+    "field": "default_subscription_id",
+    "value": "configured-value",
+    "setting": "DEFAULT_SUBSCRIPTION_ID",
+    "expression": "self.default_subscription_id"
+  },
+  {
+    "cloud": "az",
+    "class": "BlobConfig",
+    "field": "hierarchical_namespace_accounts",
+    "value": [
+      "first",
+      "second"
+    ],
+    "setting": "HIERARCHICAL_NAMESPACE_ACCOUNTS",
+    "expression": "','.join(self.hierarchical_namespace_accounts)"
+  },
+  {
+    "cloud": "az",
+    "class": "ContainerAppsConfig",
+    "field": "mocked",
+    "value": false,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "ContainerAppsConfig",
+    "field": "dns_suffix",
+    "value": "configured-value",
+    "setting": "DNS_SUFFIX",
+    "expression": "self.dns_suffix"
+  },
+  {
+    "cloud": "az",
+    "class": "ContainerAppsConfig",
+    "field": "ingress_timeout_seconds",
+    "value": 1234,
+    "setting": "INGRESS_TIMEOUT_SECONDS",
+    "expression": "self.ingress_timeout_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "EventGridConfig",
+    "field": "max_delivery_attempts",
+    "value": 1234,
+    "setting": "MAX_DELIVERY_ATTEMPTS",
+    "expression": "self.max_delivery_attempts"
+  },
+  {
+    "cloud": "az",
+    "class": "EventGridConfig",
+    "field": "default_region",
+    "value": "configured-value",
+    "setting": "DEFAULT_REGION",
+    "expression": "self.default_region"
+  },
+  {
+    "cloud": "az",
+    "class": "ManagedIdentityConfig",
+    "field": "app_service_enabled",
+    "value": false,
+    "setting": "APP_SERVICE_ENABLED",
+    "expression": "self.app_service_enabled"
+  },
+  {
+    "cloud": "az",
+    "class": "ManagedIdentityConfig",
+    "field": "app_service_path",
+    "value": "configured-value",
+    "setting": "APP_SERVICE_PATH",
+    "expression": "self.app_service_path"
+  },
+  {
+    "cloud": "az",
+    "class": "ManagedIdentityConfig",
+    "field": "app_service_header_secret",
+    "value": "configured-value",
+    "setting": "APP_SERVICE_HEADER_SECRET",
+    "expression": "self.app_service_header_secret"
+  },
+  {
+    "cloud": "az",
+    "class": "ManagedIdentityConfig",
+    "field": "system_assigned_scope",
+    "value": "configured-value",
+    "setting": "SYSTEM_ASSIGNED_SCOPE",
+    "expression": "self.system_assigned_scope"
+  },
+  {
+    "cloud": "az",
+    "class": "MariaDbConfig",
+    "field": "mocked",
+    "value": true,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "MariaDbConfig",
+    "field": "image",
+    "value": "configured-value",
+    "setting": "IMAGE",
+    "expression": "self.image"
+  },
+  {
+    "cloud": "az",
+    "class": "MariaDbConfig",
+    "field": "startup_timeout_seconds",
+    "value": 1234,
+    "setting": "STARTUP_TIMEOUT_SECONDS",
+    "expression": "self.startup_timeout_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "MariaDbConfig",
+    "field": "default_port",
+    "value": 1234,
+    "setting": "DEFAULT_PORT",
+    "expression": "self.default_port"
+  },
+  {
+    "cloud": "az",
+    "class": "MonitorConfig",
+    "field": "activity_log_enabled",
+    "value": false,
+    "setting": "ACTIVITY_LOG_ENABLED",
+    "expression": "self.activity_log_enabled"
+  },
+  {
+    "cloud": "az",
+    "class": "MonitorConfig",
+    "field": "activity_log_capacity",
+    "value": 1234,
+    "setting": "ACTIVITY_LOG_CAPACITY",
+    "expression": "self.activity_log_capacity"
+  },
+  {
+    "cloud": "az",
+    "class": "MonitorConfig",
+    "field": "activity_log_page_size",
+    "value": 1234,
+    "setting": "ACTIVITY_LOG_PAGE_SIZE",
+    "expression": "self.activity_log_page_size"
+  },
+  {
+    "cloud": "az",
+    "class": "MySqlConfig",
+    "field": "mocked",
+    "value": true,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "MySqlConfig",
+    "field": "image",
+    "value": "configured-value",
+    "setting": "IMAGE",
+    "expression": "self.image"
+  },
+  {
+    "cloud": "az",
+    "class": "MySqlConfig",
+    "field": "startup_timeout_seconds",
+    "value": 1234,
+    "setting": "STARTUP_TIMEOUT_SECONDS",
+    "expression": "self.startup_timeout_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "MySqlConfig",
+    "field": "default_port",
+    "value": 1234,
+    "setting": "DEFAULT_PORT",
+    "expression": "self.default_port"
+  },
+  {
+    "cloud": "az",
+    "class": "PolicyConfig",
+    "field": "enforcement",
+    "value": false,
+    "setting": "ENFORCEMENT",
+    "expression": "self.enforcement"
+  },
+  {
+    "cloud": "az",
+    "class": "PolicyConfig",
+    "field": "insights",
+    "value": false,
+    "setting": "INSIGHTS",
+    "expression": "self.insights"
+  },
+  {
+    "cloud": "az",
+    "class": "PostgresConfig",
+    "field": "mocked",
+    "value": true,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "PostgresConfig",
+    "field": "image",
+    "value": "configured-value",
+    "setting": "IMAGE",
+    "expression": "self.image"
+  },
+  {
+    "cloud": "az",
+    "class": "PostgresConfig",
+    "field": "startup_timeout_seconds",
+    "value": 1234,
+    "setting": "STARTUP_TIMEOUT_SECONDS",
+    "expression": "self.startup_timeout_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "PostgresConfig",
+    "field": "default_port",
+    "value": 1234,
+    "setting": "DEFAULT_PORT",
+    "expression": "self.default_port"
+  },
+  {
+    "cloud": "az",
+    "class": "RedisConfig",
+    "field": "mocked",
+    "value": true,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "RedisConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "az",
+    "class": "RedisConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "BASE_PORT",
+    "expression": "self.base_port"
+  },
+  {
+    "cloud": "az",
+    "class": "RedisConfig",
+    "field": "base_port",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "RedisConfig",
+    "field": "ports_count",
+    "value": 1234,
+    "setting": "MAX_PORT",
+    "expression": "self.base_port + self.ports_count - 1"
+  },
+  {
+    "cloud": "az",
+    "class": "RedisConfig",
+    "field": "max_memory",
+    "value": "configured-value",
+    "setting": "MAX_MEMORY",
+    "expression": "self.max_memory"
+  },
+  {
+    "cloud": "az",
+    "class": "RedisConfig",
+    "field": "tls_enabled",
+    "value": true,
+    "setting": "TLS_ENABLED",
+    "expression": "self.tls_enabled"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "mocked",
+    "value": false,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "start_on_boot",
+    "value": true,
+    "setting": "START_ON_BOOT",
+    "expression": "self.start_on_boot"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "amqp_port",
+    "value": 1234,
+    "setting": "AMQP_PORT",
+    "expression": "self.amqp_port"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "amqp_tls_port",
+    "value": 1234,
+    "setting": "AMQP_TLS_PORT",
+    "expression": "self.amqp_tls_port"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "artemis_image",
+    "value": "configured-value",
+    "setting": "ARTEMIS_IMAGE",
+    "expression": "self.artemis_image"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "max_delivery_count",
+    "value": 1234,
+    "setting": "MAX_DELIVERY_COUNT",
+    "expression": "self.max_delivery_count"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "lock_duration_seconds",
+    "value": 1234,
+    "setting": "LOCK_DURATION_SECONDS",
+    "expression": "self.lock_duration_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "ServiceBusConfig",
+    "field": "topology_file",
+    "value": "configured-value",
+    "setting": "TOPOLOGY_FILE",
+    "expression": "self.topology_file"
+  },
+  {
+    "cloud": "az",
+    "class": "SignalRConfig",
+    "field": "access_key",
+    "value": "configured-value",
+    "setting": "ACCESS_KEY",
+    "expression": "self.access_key"
+  },
+  {
+    "cloud": "az",
+    "class": "SqlConfig",
+    "field": "accept_eula",
+    "value": "configured-value",
+    "setting": "ACCEPT_EULA",
+    "expression": "self.accept_eula"
+  },
+  {
+    "cloud": "az",
+    "class": "SqlConfig",
+    "field": "image",
+    "value": "configured-value",
+    "setting": "IMAGE",
+    "expression": "self.image"
+  },
+  {
+    "cloud": "az",
+    "class": "SqlConfig",
+    "field": "sa_password",
+    "value": "configured-value",
+    "setting": "SA_PASSWORD",
+    "expression": "self.sa_password"
+  },
+  {
+    "cloud": "az",
+    "class": "SqlConfig",
+    "field": "startup_timeout_seconds",
+    "value": 1234,
+    "setting": "STARTUP_TIMEOUT_SECONDS",
+    "expression": "self.startup_timeout_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "SqlConfig",
+    "field": "default_port",
+    "value": 1234,
+    "setting": "DEFAULT_PORT",
+    "expression": "self.default_port"
+  },
+  {
+    "cloud": "az",
+    "class": "SqlConfig",
+    "field": "data_plane_provider",
+    "value": "configured-value",
+    "setting": "DATA_PLANE_PROVIDER",
+    "expression": "self.data_plane_provider.lower()"
+  },
+  {
+    "cloud": "az",
+    "class": "VmConfig",
+    "field": "mocked",
+    "value": false,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "VmConfig",
+    "field": "default_image",
+    "value": "configured-value",
+    "setting": "DEFAULT_IMAGE",
+    "expression": "self.default_image"
+  },
+  {
+    "cloud": "az",
+    "class": "FunctionsConfig",
+    "field": "mocked",
+    "value": true,
+    "setting": "MOCKED",
+    "expression": "self.mocked"
+  },
+  {
+    "cloud": "az",
+    "class": "FunctionsConfig",
+    "field": "ephemeral",
+    "value": true,
+    "setting": "EPHEMERAL",
+    "expression": "self.ephemeral"
+  },
+  {
+    "cloud": "az",
+    "class": "FunctionsConfig",
+    "field": "container_idle_timeout_seconds",
+    "value": 1234,
+    "setting": "CONTAINER_IDLE_TIMEOUT_SECONDS",
+    "expression": "self.container_idle_timeout_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "FunctionsConfig",
+    "field": "code_path",
+    "value": "configured-value",
+    "setting": "CODE_PATH",
+    "expression": "self.code_path"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "default_tenant_id",
+    "value": "configured-value",
+    "setting": "DEFAULT_TENANT_ID",
+    "expression": "self.default_tenant_id"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "token_lifetime_seconds",
+    "value": 1234,
+    "setting": "TOKEN_LIFETIME_SECONDS",
+    "expression": "self.token_lifetime_seconds"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "validate_tokens",
+    "value": true,
+    "setting": "VALIDATE_TOKENS",
+    "expression": "self.validate_tokens"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "validate_client_credentials",
+    "value": true,
+    "setting": "VALIDATE_CLIENT_CREDENTIALS",
+    "expression": "self.validate_client_credentials"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "validate_user_credentials",
+    "value": true,
+    "setting": "VALIDATE_USER_CREDENTIALS",
+    "expression": "self.validate_user_credentials"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "issuer",
+    "value": "configured-value",
+    "setting": "ISSUER",
+    "expression": "self.issuer"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "signing_key_path",
+    "value": "configured-value",
+    "setting": "SIGNING_KEY_PATH",
+    "expression": "self.signing_key_path"
+  },
+  {
+    "cloud": "az",
+    "class": "EntraConfig",
+    "field": "seed_file",
+    "value": "configured-value",
+    "setting": "SEED_FILE",
+    "expression": "self.seed_file"
+  }
+]

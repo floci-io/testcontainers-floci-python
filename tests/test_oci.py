@@ -25,6 +25,7 @@ from floci.oci.config import (
 )
 from tests.https import https_status
 from tests.images import OCI_TEST_IMAGE
+from tests.service_defaults import default_environment
 
 TENANCY = "ocid1.tenancy.oc1..flocilocaltenancy0000000000000000000000000000000000000000"
 USER = "ocid1.user.oc1..flocilocaluser0000000000000000000000000000000000000000000000"
@@ -33,6 +34,9 @@ FINGERPRINT = "aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99"
 # Token -> has a mock switch: the emulator's ServicesConfig (floci-oci,
 # config/EmulatorConfig.java). No service is mocked by default.
 SERVICES = {
+    "GOVERNANCERULES": False,
+    "ORGANIZATIONS": False,
+    "PSQL": True,
     "FUNCTIONS": True,
     "IDENTITY": False,
     "KMS": False,
@@ -253,11 +257,11 @@ def test_enabled_is_always_emitted_and_the_rest_only_when_enabled(
     assert env_of(config(enabled=False)) == {f"{prefix}ENABLED": "false"}
 
     if issubclass(config, OciMockableServiceConfig):
-        assert env_of(config()) == {f"{prefix}ENABLED": "true", f"{prefix}MOCK": "false"}
+        assert env_of(config()) == default_environment("oci", config)
         assert env_of(config(mock=True))[f"{prefix}MOCK"] == "true"
         assert env_of(config(enabled=False, mock=True)) == {f"{prefix}ENABLED": "false"}
     else:
-        assert env_of(config()) == {f"{prefix}ENABLED": "true"}
+        assert env_of(config()) == default_environment("oci", config)
 
 
 @pytest.mark.parametrize("config", SERVICE_CONFIGS, ids=lambda config: config.TOKEN)

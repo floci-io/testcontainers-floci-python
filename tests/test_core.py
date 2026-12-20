@@ -6,17 +6,7 @@ import pytest
 
 from floci.aws import AWS, FlociContainer
 from floci.aws.config import (
-    AthenaConfig,
-    CodeBuildConfig,
-    Ec2Config,
-    EcrConfig,
-    EcsConfig,
-    EksConfig,
-    ElastiCacheConfig,
     LambdaConfig,
-    MskConfig,
-    OpenSearchConfig,
-    RdsConfig,
     S3Config,
     TlsConfig,
 )
@@ -28,22 +18,8 @@ from tests.images import TEST_IMAGE
 def without_socket_services() -> FlociContainer:
     """A container with every service that spawns sibling containers disabled."""
     c = FlociContainer()
-    for config in (
-        AthenaConfig(enabled=False),
-        CodeBuildConfig(enabled=False),
-        Ec2Config(enabled=False),
-        EcrConfig(enabled=False),
-        EcsConfig(enabled=False),
-        EksConfig(enabled=False),
-        ElastiCacheConfig(enabled=False),
-        LambdaConfig(enabled=False),
-        MskConfig(enabled=False),
-        OpenSearchConfig(enabled=False),
-        RdsConfig(enabled=False),
-    ):
-        c.with_service_config(config)
-    # Neptune has no typed config yet; it is switched off through its env var.
-    c.with_env(AWS.service_env("NEPTUNE", "ENABLED"), "false")
+    for service in AWS.socket_services:
+        c.with_env(f"FLOCI_SERVICES_{service.token}_ENABLED", "false")
     return c
 
 
@@ -104,6 +80,7 @@ def test_each_socket_service_requires_it(token: str) -> None:
 )
 def test_emr_socket_follows_runner_mode(token: str, mode: str | None, expected: bool) -> None:
     c = without_socket_services()
+    c.with_env(f"FLOCI_SERVICES_{token}_ENABLED", "true")
     if mode is not None:
         c.with_env(f"FLOCI_SERVICES_{token}_RUNNER_MODE", mode)
     assert c.needs_docker_socket() is expected

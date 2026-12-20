@@ -5,11 +5,13 @@ from floci.az.config.services import (
     ApimConfig,
     AppConfigConfig,
     ArmConfig,
+    AuthorizationConfig,
     AzMockableServiceConfig,
     AzServiceConfig,
     BlobConfig,
     ContainerAppsConfig,
     CosmosConfig,
+    DeploymentsConfig,
     EmailConfig,
     EntraConfig,
     EventGridConfig,
@@ -18,6 +20,7 @@ from floci.az.config.services import (
     GraphConfig,
     KeyVaultConfig,
     ManagedIdentityConfig,
+    ManagementGroupsConfig,
     MariaDbConfig,
     MonitorConfig,
     MySqlConfig,
@@ -26,6 +29,7 @@ from floci.az.config.services import (
     PostgresConfig,
     QueueConfig,
     RedisConfig,
+    ResourceGraphConfig,
     ServiceBusConfig,
     SignalRConfig,
     SqlConfig,
@@ -35,6 +39,10 @@ from floci.az.config.services import (
 from floci.az.config.top_level import TlsConfig
 
 SERVICE_CONFIGS: tuple[type[AzServiceConfig], ...] = (
+    AuthorizationConfig,
+    DeploymentsConfig,
+    ManagementGroupsConfig,
+    ResourceGraphConfig,
     AciConfig,
     AcrConfig,
     AksConfig,
@@ -69,6 +77,10 @@ SERVICE_CONFIGS: tuple[type[AzServiceConfig], ...] = (
 """Every service config of the Azure emulator."""
 
 __all__ = [
+    "AuthorizationConfig",
+    "DeploymentsConfig",
+    "ManagementGroupsConfig",
+    "ResourceGraphConfig",
     "SERVICE_CONFIGS",
     "AciConfig",
     "AcrConfig",
