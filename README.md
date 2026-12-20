@@ -355,6 +355,28 @@ container = FlociContainer().with_msk_config(
 | `TextractConfig` | Textract |
 | `TransferFamilyConfig` | Transfer Family |
 
+EC2 image catalogs and Step Functions mock responses can be supplied as inline content:
+
+```python
+from pathlib import Path
+
+from floci.aws import FlociContainer
+from floci.aws.config import Ec2Config, StepFunctionsConfig
+
+container = (
+    FlociContainer()
+    .with_ec2_config(Ec2Config(image_catalog=Path("catalog.yaml").read_text()))
+    .with_step_functions_config(
+        StepFunctionsConfig(mock_config=Path("mock-config.json").read_text())
+    )
+)
+```
+
+The files are copied before the emulator process starts. Set `image_catalog_file` or
+`mock_config_file` alongside the content to choose its container path. With a path alone,
+the caller supplies the file. An explicit environment override of either file path also
+preserves caller ownership. Replacing or disabling a config removes its pending file copy.
+
 Cross-cutting settings use `TlsConfig` (`with_tls_config(...)`) and `StorageConfig` (`with_storage_config(...)`),
 both importable from `floci.config`.
 

@@ -778,6 +778,8 @@ class FlociBaseContainer(DockerContainer):
     def _file_environment_keys(self) -> set[str]:
         return {
             self.DESCRIPTOR.env_prefix + "SERVICES_COMPUTE_IMAGE_CATALOG_PATH",
+            self.DESCRIPTOR.env_prefix + "SERVICES_EC2_IMAGE_CATALOG_PATH",
+            self.DESCRIPTOR.env_prefix + "SERVICES_STEPFUNCTIONS_MOCK_CONFIG_FILE",
             self.DESCRIPTOR.env_prefix + "SERVICES_ENTRA_SEED_FILE",
             self.DESCRIPTOR.env_prefix + "SERVICES_SERVICE_BUS_TOPOLOGY_FILE",
         }

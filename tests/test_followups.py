@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-import socket
+import json
+import os
 import time
+from contextlib import closing
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -91,29 +94,134 @@ def test_stop_removes_sibling_containers() -> None:
 
 @pytest.mark.integration
 def test_rds_endpoint_is_reachable_from_the_host() -> None:
-    # The proxy ports are published only when RDS is configured.
-    rds_config = RdsConfig(proxy_base_port=7010, proxy_port_count=3)
-    with FlociContainer(TEST_IMAGE).with_service_config(rds_config) as floci:
-        rds = _client(floci, "rds")
-        rds.create_db_instance(
-            DBInstanceIdentifier="endpoint-test",
-            DBInstanceClass="db.t3.micro",
-            Engine="postgres",
-            MasterUsername="admin",
-            MasterUserPassword="password123",
-            AllocatedStorage=20,
+    import pg8000.dbapi
+    from botocore.exceptions import ClientError
+    from docker.errors import NotFound
+
+    config = RdsConfig(proxy_base_port=17000, proxy_port_count=3)
+    floci = (
+        FlociContainer(TEST_IMAGE)
+        .disable_all_services()
+        .with_rds_config(config)
+        .with_dedicated_network()
+    )
+    name = "endpoint-" + floci.get_resource_namespace()
+    created = False
+    deleted = False
+    query_value = None
+    host_matches = False
+    image_id = None
+    namespace = floci.get_resource_namespace()
+    network = floci.get_dedicated_network_name()
+    docker = floci.get_docker_client().client
+    with floci, closing(_client(floci, "rds")) as rds:
+        wrapped = floci.get_wrapped_container()
+        wrapped.reload()
+        image_id = wrapped.attrs["Image"]
+        try:
+            response = rds.create_db_instance(
+                DBInstanceIdentifier=name,
+                DBInstanceClass="db.t3.micro",
+                Engine="postgres",
+                DBName="behavior",
+                MasterUsername="admin",
+                MasterUserPassword="password123",
+                AllocatedStorage=20,
+            )
+            created = response["DBInstance"]["DBInstanceIdentifier"] == name
+            assert created
+            deadline = time.monotonic() + 120
+            while True:
+                instance = rds.describe_db_instances(DBInstanceIdentifier=name)["DBInstances"][0]
+                if instance.get("DBInstanceStatus") == "available" and instance.get("Endpoint"):
+                    break
+                assert time.monotonic() < deadline, instance
+                time.sleep(1)
+            endpoint = instance["Endpoint"]
+            host_matches = endpoint["Address"] == urlparse(floci.get_endpoint()).hostname
+            assert host_matches
+            children = docker.containers.list(
+                all=True, filters={"label": f"{NAMESPACE_LABEL}={namespace}"}
+            )
+            assert children
+            for child in children:
+                child.reload()
+                assert network in child.attrs["NetworkSettings"]["Networks"]
+            connection = pg8000.dbapi.connect(
+                user="admin",
+                password="password123",
+                database="behavior",
+                host=endpoint["Address"],
+                port=endpoint["Port"],
+                timeout=10,
+                ssl_context=False,
+            )
+            try:
+                cursor = connection.cursor()
+                cursor.execute("CREATE TABLE behavior_probe (value text NOT NULL)")
+                cursor.execute("INSERT INTO behavior_probe VALUES (%s)", ("behavioral-rds",))
+                connection.commit()
+                cursor.execute("SELECT value FROM behavior_probe")
+                query_value = cursor.fetchone()[0]
+                assert query_value == "behavioral-rds"
+            finally:
+                connection.close()
+        finally:
+            if created:
+                rds.delete_db_instance(DBInstanceIdentifier=name, SkipFinalSnapshot=True)
+                deadline = time.monotonic() + 30
+                while True:
+                    try:
+                        rds.describe_db_instances(DBInstanceIdentifier=name)
+                    except ClientError as exc:
+                        assert exc.response["Error"]["Code"] in (
+                            "DBInstanceNotFound",
+                            "DBInstanceNotFoundFault",
+                        )
+                        deleted = True
+                        break
+                    assert time.monotonic() < deadline, "RDS deletion did not complete"
+                    time.sleep(0.5)
+    siblings = _siblings(namespace)
+    assert siblings == 0
+    with pytest.raises(NotFound):
+        docker.networks.get(network)
+    observed = {
+        "query_value": query_value,
+        "created": created,
+        "deleted": deleted,
+        "siblings_after_stop": siblings,
+        "advertised_endpoint_host_matches": host_matches,
+    }
+    contract = json.loads(
+        (Path(__file__).resolve().parents[1] / "contract/service-behavior.json").read_text()
+    )
+    assert observed == contract["cases"]["aws.rds.sql-lifecycle"]["expected"]
+    destination = os.environ.get("BEHAVIOR_RESULTS")
+    if destination is not None:
+        path = Path(destination)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "language": "python",
+                    "input_sha256": os.environ["BEHAVIOR_INPUT_SHA256"],
+                    "contract_sha256": os.environ["BEHAVIOR_CONTRACT_SHA256"],
+                    "results": [
+                        {
+                            "case_id": "aws.rds.sql-lifecycle",
+                            "tier": "sdk",
+                            "status": "pass",
+                            "test_id": (
+                                "tests.test_followups.test_rds_endpoint_is_reachable_from_the_host"
+                            ),
+                            "observed": observed,
+                            "runtime": {"image": TEST_IMAGE, "image_id": image_id},
+                        }
+                    ],
+                },
+                indent=2,
+            )
+            + "\n"
         )
-        deadline = time.monotonic() + 120
-        endpoint: dict[str, Any] | None = None
-        while time.monotonic() < deadline:
-            instance = rds.describe_db_instances(DBInstanceIdentifier="endpoint-test")[
-                "DBInstances"
-            ][0]
-            if instance.get("DBInstanceStatus") == "available" and instance.get("Endpoint"):
-                endpoint = instance["Endpoint"]
-                break
-            time.sleep(2)
-        assert endpoint is not None
-        assert endpoint["Address"] == urlparse(floci.get_endpoint()).hostname
-        with socket.create_connection((endpoint["Address"], endpoint["Port"]), timeout=5):
-            pass
