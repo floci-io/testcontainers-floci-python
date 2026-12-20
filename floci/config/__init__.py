@@ -1,6 +1,7 @@
 """Alias of :mod:`floci.aws.config`, kept so existing imports keep working."""
 
 from floci.aws.config import (
+    SERVICE_CONFIGS,
     AccessAnalyzerConfig,
     AccountConfig,
     AcmConfig,
@@ -143,6 +144,7 @@ from floci.aws.config import (
 )
 
 __all__ = [
+    "SERVICE_CONFIGS",
     "AmazonMqConfig",
     "ApplicationAutoScalingConfig",
     "AppSyncConfig",

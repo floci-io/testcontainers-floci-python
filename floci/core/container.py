@@ -212,6 +212,7 @@ class FlociBaseContainer(DockerContainer):
         has_explicit_command = self._command is not None
         entrypoint = _normalize_command_part(self._kwargs.get("entrypoint"))
         cmd = _normalize_command_part(self._command)
+        # Docker clears the image CMD when the caller replaces its entrypoint.
         if not has_explicit_entrypoint:
             try:
                 img_ep, img_cmd = _inspect_image_command(

@@ -58,3 +58,10 @@ def test_rich_aws_property_and_replacement_cleanup(case: dict[str, Any]) -> None
     assert container.env[case["env"]] == expected
     method(config_type(enabled=False))
     assert case["env"] not in container.env
+
+
+def test_legacy_configuration_package_exports_the_aws_service_registry() -> None:
+    aws = importlib.import_module("floci.aws.config")
+    legacy = importlib.import_module("floci.config")
+    assert legacy.SERVICE_CONFIGS is aws.SERVICE_CONFIGS
+    assert set(legacy.__all__) == set(aws.__all__)

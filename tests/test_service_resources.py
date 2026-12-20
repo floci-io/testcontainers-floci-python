@@ -125,3 +125,18 @@ def test_host_udp_protocol_is_distinct_and_mismatches_are_rejected() -> None:
     assert container.ports["28100/udp"] == 38101
     with pytest.raises(Exception, match="protocol"):
         container.with_bind_ports("28100/tcp", "38101/udp")
+
+
+@pytest.mark.parametrize("command", [None, [], ["--caller-argument"]])
+def test_inline_file_wrapper_keeps_explicit_launcher_command_semantics(
+    monkeypatch: pytest.MonkeyPatch, command: list[str] | None
+) -> None:
+    def unexpected_inspection(self: object) -> object:
+        raise AssertionError("An explicit launcher must not inherit the image command")
+
+    monkeypatch.setattr(FlociGcpContainer, "get_docker_client", unexpected_inspection)
+    container = FlociGcpContainer(entrypoint=["/bin/caller-launcher"], command=command)
+    container.with_compute_config(ComputeConfig(image_catalog='{"images":[]}'))
+    assert container._active_config_files()
+    container._prepare_base_url_wrapper()
+    assert container._start_script_command == ["/bin/caller-launcher", *(command or [])]
