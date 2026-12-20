@@ -4,52 +4,143 @@ from __future__ import annotations
 
 from typing import Any
 
+from floci.aws.config import SERVICE_CONFIGS
 from floci.aws.config.services import (
+    AccessAnalyzerConfig,
+    AccountConfig,
     AcmConfig,
+    AmazonMqConfig,
     ApiGatewayConfig,
     ApiGatewayV2Config,
     AppConfigConfig,
     AppConfigDataConfig,
+    AppIntegrationsConfig,
+    ApplicationAutoScalingConfig,
+    AppSyncConfig,
+    ApsConfig,
     AthenaConfig,
     BackupConfig,
+    BatchConfig,
+    BcmDataExportsConfig,
+    BcmPricingCalculatorConfig,
+    BedrockAgentCoreConfig,
+    BedrockAgentCoreControlConfig,
+    BedrockConfig,
     BedrockRuntimeConfig,
+    BudgetsConfig,
+    CloudControlConfig,
     CloudFormationConfig,
+    CloudFrontConfig,
+    CloudHsmV2Config,
+    CloudMapConfig,
+    CloudTrailConfig,
     CloudWatchLogsConfig,
     CloudWatchMetricsConfig,
+    CodeArtifactConfig,
     CodeBuildConfig,
     CodeDeployConfig,
+    CodeGuruReviewerConfig,
+    CodePipelineConfig,
     CognitoConfig,
+    CognitoIdentityConfig,
+    ComprehendConfig,
+    ConfigServiceConfig,
+    ConnectConfig,
+    ControlCatalogConfig,
+    ControlTowerConfig,
+    CostExplorerConfig,
+    CurConfig,
+    DataSyncConfig,
+    DetectiveConfig,
+    DlmConfig,
+    DmsConfig,
+    DocumentDbConfig,
+    DsqlConfig,
     DynamoDbConfig,
     Ec2Config,
+    Ec2InstanceConnectConfig,
     EcrConfig,
     EcsConfig,
+    EfsConfig,
     EksConfig,
     ElastiCacheConfig,
+    ElasticBeanstalkConfig,
+    ElbConfig,
     ElbV2Config,
+    EmrConfig,
+    EmrServerlessConfig,
     EventBridgeConfig,
+    EventBridgeV2Config,
     FirehoseConfig,
+    FisConfig,
+    GlobalAcceleratorConfig,
     GlueConfig,
+    GuardDutyConfig,
     IamConfig,
+    IdentityStoreConfig,
+    Inspector2Config,
+    IotConfig,
+    IotDataConfig,
+    KinesisAnalyticsConfig,
     KinesisConfig,
     KmsConfig,
+    LakeFormationConfig,
     LambdaConfig,
+    LightsailConfig,
+    Macie2Config,
+    MarketplaceConfig,
+    MemoryDbConfig,
     MskConfig,
+    MwaaConfig,
+    NeptuneConfig,
+    NetworkFirewallConfig,
+    OamConfig,
     OpenSearchConfig,
+    OrganizationsConfig,
+    PaymentCryptographyConfig,
     PipesConfig,
+    PricingConfig,
+    QuickSightConfig,
+    RamConfig,
     RdsConfig,
+    RdsDataConfig,
+    RedshiftConfig,
+    RedshiftDataConfig,
+    RedshiftServerlessConfig,
+    RekognitionConfig,
+    ResourceExplorer2Config,
+    ResourceGroupsConfig,
     ResourceGroupsTaggingConfig,
     Route53Config,
+    Route53ResolverConfig,
+    RumConfig,
     S3Config,
+    S3TablesConfig,
+    S3VectorsConfig,
+    SageMakerConfig,
     SchedulerConfig,
     SecretsManagerConfig,
+    SecurityHubConfig,
+    ServiceCatalogConfig,
+    ServiceQuotasConfig,
     SesConfig,
     SesV2Config,
+    SignerConfig,
     SnsConfig,
     SqsConfig,
     SsmConfig,
+    SsoAdminConfig,
+    SsoOidcConfig,
     StepFunctionsConfig,
+    SwfConfig,
     TextractConfig,
+    TimestreamInfluxDbConfig,
+    TranscribeConfig,
     TransferFamilyConfig,
+    TranslateConfig,
+    VerifiedPermissionsConfig,
+    WafV2Config,
+    XrayConfig,
 )
 from floci.aws.config.top_level import StorageConfig, TlsConfig
 from floci.core import (
@@ -70,6 +161,17 @@ def _needs_docker_runner(setting: Setting) -> bool:
     return mode is not None and mode.strip().lower() == "docker"
 
 
+def _appsync_spawns(setting: Setting) -> bool:
+    return setting("GRAPHQL_URL") is None or (
+        (setting("JS_RUNTIME_ENABLED") or "true").lower() != "false"
+        and setting("JS_RUNTIME_URL") is None
+    )
+
+
+def _cedar_spawns(setting: Setting) -> bool:
+    return setting("CEDAR_URL") is None
+
+
 DEFAULT_IMAGE = "floci/floci"
 DEFAULT_TAG = "latest"
 
@@ -83,6 +185,19 @@ AWS = CloudDescriptor(
     log_level_env="QUARKUS_LOG_CATEGORY__IO_GITHUB_HECTORVENT__LEVEL",
     # Services that spawn sibling containers, mirroring requiresDockerSocket() in the Java module.
     socket_services=(
+        SocketService("AMAZONMQ", mockable=True),
+        SocketService("APPSYNC", spawns=_appsync_spawns),
+        SocketService("BATCH", spawns=_needs_docker_runner),
+        SocketService("CODEARTIFACT"),
+        SocketService("DOCDB", mockable=True),
+        SocketService("DSQL", mockable=True),
+        SocketService("KINESIS_ANALYTICS", mockable=True),
+        SocketService("MEMORYDB", mockable=True),
+        SocketService("MWAA", mockable=True),
+        SocketService("REDSHIFT"),
+        SocketService("SAGEMAKER"),
+        SocketService("TIMESTREAM_INFLUXDB", mockable=True),
+        SocketService("VERIFIEDPERMISSIONS", spawns=_cedar_spawns),
         SocketService("ATHENA", mockable=True),
         SocketService("CODEBUILD"),
         SocketService("EC2", mockable=True),
@@ -394,4 +509,379 @@ class FlociContainer(FlociBaseContainer):
 
     def with_transfer_family_config(self, config: TransferFamilyConfig) -> FlociContainer:
         self.with_service_config(config)
+        return self
+
+    def with_access_analyzer_config(self, config: AccessAnalyzerConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_account_config(self, config: AccountConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_app_integrations_config(self, config: AppIntegrationsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_aps_config(self, config: ApsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_bcm_pricing_calculator_config(
+        self, config: BcmPricingCalculatorConfig
+    ) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_bedrock_config(self, config: BedrockConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_bedrock_agent_core_control_config(
+        self, config: BedrockAgentCoreControlConfig
+    ) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_budgets_config(self, config: BudgetsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cloud_hsm_v2_config(self, config: CloudHsmV2Config) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_code_guru_reviewer_config(self, config: CodeGuruReviewerConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cognito_identity_config(self, config: CognitoIdentityConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_comprehend_config(self, config: ComprehendConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_config_service_config(self, config: ConfigServiceConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_connect_config(self, config: ConnectConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_control_catalog_config(self, config: ControlCatalogConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_data_sync_config(self, config: DataSyncConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_detective_config(self, config: DetectiveConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_dlm_config(self, config: DlmConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_dms_config(self, config: DmsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_ec2_instance_connect_config(self, config: Ec2InstanceConnectConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_efs_config(self, config: EfsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_elastic_beanstalk_config(self, config: ElasticBeanstalkConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_event_bridge_v2_config(self, config: EventBridgeV2Config) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_fis_config(self, config: FisConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_global_accelerator_config(self, config: GlobalAcceleratorConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_guard_duty_config(self, config: GuardDutyConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_inspector2_config(self, config: Inspector2Config) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_iot_data_config(self, config: IotDataConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_lake_formation_config(self, config: LakeFormationConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_lightsail_config(self, config: LightsailConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_macie2_config(self, config: Macie2Config) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_marketplace_config(self, config: MarketplaceConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_network_firewall_config(self, config: NetworkFirewallConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_oam_config(self, config: OamConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_payment_cryptography_config(self, config: PaymentCryptographyConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_ram_config(self, config: RamConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_rekognition_config(self, config: RekognitionConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_resource_explorer2_config(self, config: ResourceExplorer2Config) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_resource_groups_config(self, config: ResourceGroupsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_route53_resolver_config(self, config: Route53ResolverConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_rum_config(self, config: RumConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_s3_tables_config(self, config: S3TablesConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_s3_vectors_config(self, config: S3VectorsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_security_hub_config(self, config: SecurityHubConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_service_catalog_config(self, config: ServiceCatalogConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_sso_admin_config(self, config: SsoAdminConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_transcribe_config(self, config: TranscribeConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_translate_config(self, config: TranslateConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_waf_v2_config(self, config: WafV2Config) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_xray_config(self, config: XrayConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_amazon_mq_config(self, config: AmazonMqConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_application_auto_scaling_config(
+        self, config: ApplicationAutoScalingConfig
+    ) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_app_sync_config(self, config: AppSyncConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_batch_config(self, config: BatchConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_bcm_data_exports_config(self, config: BcmDataExportsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_bedrock_agent_core_config(self, config: BedrockAgentCoreConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cost_explorer_config(self, config: CostExplorerConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cloud_control_config(self, config: CloudControlConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cloud_front_config(self, config: CloudFrontConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cloud_map_config(self, config: CloudMapConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cloud_trail_config(self, config: CloudTrailConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_code_artifact_config(self, config: CodeArtifactConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_code_pipeline_config(self, config: CodePipelineConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_control_tower_config(self, config: ControlTowerConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_cur_config(self, config: CurConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_document_db_config(self, config: DocumentDbConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_dsql_config(self, config: DsqlConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_elb_config(self, config: ElbConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_emr_config(self, config: EmrConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_emr_serverless_config(self, config: EmrServerlessConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_identity_store_config(self, config: IdentityStoreConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_iot_config(self, config: IotConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_kinesis_analytics_config(self, config: KinesisAnalyticsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_memory_db_config(self, config: MemoryDbConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_mwaa_config(self, config: MwaaConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_neptune_config(self, config: NeptuneConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_organizations_config(self, config: OrganizationsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_pricing_config(self, config: PricingConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_quick_sight_config(self, config: QuickSightConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_rds_data_config(self, config: RdsDataConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_redshift_config(self, config: RedshiftConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_redshift_data_config(self, config: RedshiftDataConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_redshift_serverless_config(self, config: RedshiftServerlessConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_sage_maker_config(self, config: SageMakerConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_service_quotas_config(self, config: ServiceQuotasConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_signer_config(self, config: SignerConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_sso_oidc_config(self, config: SsoOidcConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_swf_config(self, config: SwfConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_timestream_influx_db_config(self, config: TimestreamInfluxDbConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_verified_permissions_config(self, config: VerifiedPermissionsConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def disable_all_services(self) -> FlociContainer:
+        """Disable every service, including EC2's independent Auto Scaling switch."""
+        for factory in SERVICE_CONFIGS:
+            config = factory(enabled=False)
+            if isinstance(config, Ec2Config):
+                config.auto_scaling_enabled = False
+            self.with_service_config(config)
         return self

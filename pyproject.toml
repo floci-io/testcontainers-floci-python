@@ -41,6 +41,7 @@ dev = [
     "google-cloud-storage>=2.14",
     "mypy>=1.0",
     "oci>=2.120",
+    "pg8000>=1.31.5",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "pytest-timeout>=2.3",

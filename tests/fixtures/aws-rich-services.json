@@ -1,0 +1,162 @@
+{
+  "AmazonMqConfig": {
+    "token": "AMAZONMQ",
+    "method": "with_amazon_mq_config"
+  },
+  "ApplicationAutoScalingConfig": {
+    "token": "APPLICATIONAUTOSCALING",
+    "method": "with_application_auto_scaling_config"
+  },
+  "AppSyncConfig": {
+    "token": "APPSYNC",
+    "method": "with_app_sync_config"
+  },
+  "BatchConfig": {
+    "token": "BATCH",
+    "method": "with_batch_config"
+  },
+  "BcmDataExportsConfig": {
+    "token": "BCM_DATA_EXPORTS",
+    "method": "with_bcm_data_exports_config"
+  },
+  "BedrockAgentCoreConfig": {
+    "token": "BEDROCK_AGENT_CORE",
+    "method": "with_bedrock_agent_core_config"
+  },
+  "CostExplorerConfig": {
+    "token": "CE",
+    "method": "with_cost_explorer_config"
+  },
+  "CloudControlConfig": {
+    "token": "CLOUDCONTROL",
+    "method": "with_cloud_control_config"
+  },
+  "CloudFrontConfig": {
+    "token": "CLOUDFRONT",
+    "method": "with_cloud_front_config"
+  },
+  "CloudMapConfig": {
+    "token": "CLOUDMAP",
+    "method": "with_cloud_map_config"
+  },
+  "CloudTrailConfig": {
+    "token": "CLOUDTRAIL",
+    "method": "with_cloud_trail_config"
+  },
+  "CodeArtifactConfig": {
+    "token": "CODEARTIFACT",
+    "method": "with_code_artifact_config"
+  },
+  "CodePipelineConfig": {
+    "token": "CODEPIPELINE",
+    "method": "with_code_pipeline_config"
+  },
+  "ControlTowerConfig": {
+    "token": "CONTROLTOWER",
+    "method": "with_control_tower_config"
+  },
+  "CurConfig": {
+    "token": "CUR",
+    "method": "with_cur_config"
+  },
+  "DocumentDbConfig": {
+    "token": "DOCDB",
+    "method": "with_document_db_config"
+  },
+  "DsqlConfig": {
+    "token": "DSQL",
+    "method": "with_dsql_config"
+  },
+  "ElbConfig": {
+    "token": "ELB",
+    "method": "with_elb_config"
+  },
+  "EmrConfig": {
+    "token": "EMR",
+    "method": "with_emr_config"
+  },
+  "EmrServerlessConfig": {
+    "token": "EMRSERVERLESS",
+    "method": "with_emr_serverless_config"
+  },
+  "IdentityStoreConfig": {
+    "token": "IDENTITYSTORE",
+    "method": "with_identity_store_config"
+  },
+  "IotConfig": {
+    "token": "IOT",
+    "method": "with_iot_config"
+  },
+  "KinesisAnalyticsConfig": {
+    "token": "KINESIS_ANALYTICS",
+    "method": "with_kinesis_analytics_config"
+  },
+  "MemoryDbConfig": {
+    "token": "MEMORYDB",
+    "method": "with_memory_db_config"
+  },
+  "MwaaConfig": {
+    "token": "MWAA",
+    "method": "with_mwaa_config"
+  },
+  "NeptuneConfig": {
+    "token": "NEPTUNE",
+    "method": "with_neptune_config"
+  },
+  "OrganizationsConfig": {
+    "token": "ORGANIZATIONS",
+    "method": "with_organizations_config"
+  },
+  "PricingConfig": {
+    "token": "PRICING",
+    "method": "with_pricing_config"
+  },
+  "QuickSightConfig": {
+    "token": "QUICKSIGHT",
+    "method": "with_quick_sight_config"
+  },
+  "RdsDataConfig": {
+    "token": "RDS_DATA",
+    "method": "with_rds_data_config"
+  },
+  "RedshiftConfig": {
+    "token": "REDSHIFT",
+    "method": "with_redshift_config"
+  },
+  "RedshiftDataConfig": {
+    "token": "REDSHIFT_DATA",
+    "method": "with_redshift_data_config"
+  },
+  "RedshiftServerlessConfig": {
+    "token": "REDSHIFT_SERVERLESS",
+    "method": "with_redshift_serverless_config"
+  },
+  "SageMakerConfig": {
+    "token": "SAGEMAKER",
+    "method": "with_sage_maker_config"
+  },
+  "ServiceQuotasConfig": {
+    "token": "SERVICEQUOTAS",
+    "method": "with_service_quotas_config"
+  },
+  "SignerConfig": {
+    "token": "SIGNER",
+    "method": "with_signer_config"
+  },
+  "SsoOidcConfig": {
+    "token": "SSOOIDC",
+    "method": "with_sso_oidc_config"
+  },
+  "SwfConfig": {
+    "token": "SWF",
+    "method": "with_swf_config"
+  },
+  "TimestreamInfluxDbConfig": {
+    "token": "TIMESTREAM_INFLUXDB",
+    "method": "with_timestream_influx_db_config"
+  },
+  "VerifiedPermissionsConfig": {
+    "token": "VERIFIEDPERMISSIONS",
+    "method": "with_verified_permissions_config"
+  }
+}

@@ -14,8 +14,10 @@ from floci.core import (
     Setting,
     SocketService,
 )
+from floci.gcp.config import SERVICE_CONFIGS
 from floci.gcp.config.services import (
     BigQueryConfig,
+    CloudBillingConfig,
     CloudFunctionsConfig,
     CloudRunConfig,
     CloudSqlConfig,
@@ -62,6 +64,7 @@ GCP = CloudDescriptor(
     # The services that start sibling containers (floci-gcp 0.10.0); each has a mock switch.
     # Cloud Functions is control plane only and starts none.
     socket_services=(
+        SocketService("COMPUTE", mockable=True, mocked_by_default=True),
         SocketService("BIGQUERY", mockable=True, spawns=_bigquery_spawns),
         SocketService("CLOUDRUN", mockable=True),
         SocketService("CLOUDSQL", mockable=True),
@@ -261,4 +264,14 @@ class FlociGcpContainer(FlociBaseContainer):
 
     def with_sts_config(self, config: StsConfig) -> FlociGcpContainer:
         self.with_service_config(config)
+        return self
+
+    def with_cloudbilling_config(self, config: CloudBillingConfig) -> FlociGcpContainer:
+        self.with_service_config(config)
+        return self
+
+    def disable_all_services(self) -> FlociGcpContainer:
+        """Disable every registered service configuration."""
+        for factory in SERVICE_CONFIGS:
+            self.with_service_config(factory(enabled=False))
         return self

@@ -1,0 +1,1234 @@
+[
+  {
+    "class": "AmazonMqConfig",
+    "method": "with_amazon_mq_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_AMAZONMQ_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "AmazonMqConfig",
+    "method": "with_amazon_mq_config",
+    "field": "default_image",
+    "env": "FLOCI_SERVICES_AMAZONMQ_DEFAULT_IMAGE",
+    "java_type": "String",
+    "default": "'rabbitmq:3-management'"
+  },
+  {
+    "class": "AmazonMqConfig",
+    "method": "with_amazon_mq_config",
+    "field": "amqp_host_port_base",
+    "env": "FLOCI_SERVICES_AMAZONMQ_AMQP_HOST_PORT_BASE",
+    "java_type": "int",
+    "default": "5672"
+  },
+  {
+    "class": "AmazonMqConfig",
+    "method": "with_amazon_mq_config",
+    "field": "console_host_port_base",
+    "env": "FLOCI_SERVICES_AMAZONMQ_CONSOLE_HOST_PORT_BASE",
+    "java_type": "int",
+    "default": "15672"
+  },
+  {
+    "class": "ApplicationAutoScalingConfig",
+    "method": "with_application_auto_scaling_config",
+    "field": "scheduled_action_interval_seconds",
+    "env": "FLOCI_SERVICES_APPLICATIONAUTOSCALING_SCHEDULED_ACTION_INTERVAL_SECONDS",
+    "java_type": "long",
+    "default": "1"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "schema_worker_threads",
+    "env": "FLOCI_SERVICES_APPSYNC_SCHEMA_WORKER_THREADS",
+    "java_type": "int",
+    "default": "4"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "schema_worker_shutdown_timeout_seconds",
+    "env": "FLOCI_SERVICES_APPSYNC_SCHEMA_WORKER_SHUTDOWN_TIMEOUT_SECONDS",
+    "java_type": "int",
+    "default": "30"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "vtl_max_loops",
+    "env": "FLOCI_SERVICES_APPSYNC_VTL_MAX_LOOPS",
+    "java_type": "int",
+    "default": "10000"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "vtl_max_output_chars",
+    "env": "FLOCI_SERVICES_APPSYNC_VTL_MAX_OUTPUT_CHARS",
+    "java_type": "int",
+    "default": "1048576"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "vtl_timeout_millis",
+    "env": "FLOCI_SERVICES_APPSYNC_VTL_TIMEOUT_MILLIS",
+    "java_type": "long",
+    "default": "5000"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "graphql_url",
+    "env": "FLOCI_SERVICES_APPSYNC_GRAPHQL_URL",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "graphql_image",
+    "env": "FLOCI_SERVICES_APPSYNC_GRAPHQL_IMAGE",
+    "java_type": "String",
+    "default": "'floci/floci-sidecar-graphql:0.2.0'"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_enabled",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_url",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_URL",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_image",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_IMAGE",
+    "java_type": "String",
+    "default": "'node:22-alpine'"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_container_name",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_CONTAINER_NAME",
+    "java_type": "String",
+    "default": "'appsync-js-runtime'"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_port",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_PORT",
+    "java_type": "int",
+    "default": "0"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_start_timeout_seconds",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_START_TIMEOUT_SECONDS",
+    "java_type": "int",
+    "default": "60"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_evaluation_timeout_seconds",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_EVALUATION_TIMEOUT_SECONDS",
+    "java_type": "int",
+    "default": "30"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_enforce_appsync_subset",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_ENFORCE_APPSYNC_SUBSET",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_keep_running_on_shutdown",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_KEEP_RUNNING_ON_SHUTDOWN",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "AppSyncConfig",
+    "method": "with_app_sync_config",
+    "field": "js_runtime_docker_network",
+    "env": "FLOCI_SERVICES_APPSYNC_JS_RUNTIME_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "BatchConfig",
+    "method": "with_batch_config",
+    "field": "runner_mode",
+    "env": "FLOCI_SERVICES_BATCH_RUNNER_MODE",
+    "java_type": "String",
+    "default": "'immediate'"
+  },
+  {
+    "class": "BatchConfig",
+    "method": "with_batch_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_BATCH_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "BcmDataExportsConfig",
+    "method": "with_bcm_data_exports_config",
+    "field": "emit_mode",
+    "env": "FLOCI_SERVICES_BCM_DATA_EXPORTS_EMIT_MODE",
+    "java_type": "String",
+    "default": "'synchronous'"
+  },
+  {
+    "class": "BedrockAgentCoreConfig",
+    "method": "with_bedrock_agent_core_config",
+    "field": "invoke_response",
+    "env": "FLOCI_SERVICES_BEDROCK_AGENT_CORE_INVOKE_RESPONSE",
+    "java_type": "String",
+    "default": "'{\"output\":\"yes\"}'"
+  },
+  {
+    "class": "BedrockAgentCoreConfig",
+    "method": "with_bedrock_agent_core_config",
+    "field": "validate_runtime_exists",
+    "env": "FLOCI_SERVICES_BEDROCK_AGENT_CORE_VALIDATE_RUNTIME_EXISTS",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "BedrockAgentCoreConfig",
+    "method": "with_bedrock_agent_core_config",
+    "field": "harness_echo_prefix",
+    "env": "FLOCI_SERVICES_BEDROCK_AGENT_CORE_HARNESS_ECHO_PREFIX",
+    "java_type": "String",
+    "default": "'You said: '"
+  },
+  {
+    "class": "BedrockAgentCoreConfig",
+    "method": "with_bedrock_agent_core_config",
+    "field": "harness_empty_reply",
+    "env": "FLOCI_SERVICES_BEDROCK_AGENT_CORE_HARNESS_EMPTY_REPLY",
+    "java_type": "String",
+    "default": "'No user message was supplied.'"
+  },
+  {
+    "class": "CostExplorerConfig",
+    "method": "with_cost_explorer_config",
+    "field": "credit_usd_monthly",
+    "env": "FLOCI_SERVICES_CE_CREDIT_USD_MONTHLY",
+    "java_type": "double",
+    "default": "0.0"
+  },
+  {
+    "class": "CloudControlConfig",
+    "method": "with_cloud_control_config",
+    "field": "create_worker_threads",
+    "env": "FLOCI_SERVICES_CLOUDCONTROL_CREATE_WORKER_THREADS",
+    "java_type": "int",
+    "default": "4"
+  },
+  {
+    "class": "CloudControlConfig",
+    "method": "with_cloud_control_config",
+    "field": "create_queue_capacity",
+    "env": "FLOCI_SERVICES_CLOUDCONTROL_CREATE_QUEUE_CAPACITY",
+    "java_type": "int",
+    "default": "64"
+  },
+  {
+    "class": "CloudFrontConfig",
+    "method": "with_cloud_front_config",
+    "field": "domain_suffix",
+    "env": "FLOCI_SERVICES_CLOUDFRONT_DOMAIN_SUFFIX",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "CloudFrontConfig",
+    "method": "with_cloud_front_config",
+    "field": "allowed_private_origin_hosts",
+    "env": "FLOCI_SERVICES_CLOUDFRONT_ALLOWED_PRIVATE_ORIGIN_HOSTS",
+    "java_type": "List<String>",
+    "default": "None"
+  },
+  {
+    "class": "CloudMapConfig",
+    "method": "with_cloud_map_config",
+    "field": "operation_completion_delay_seconds",
+    "env": "FLOCI_SERVICES_CLOUDMAP_OPERATION_COMPLETION_DELAY_SECONDS",
+    "java_type": "int",
+    "default": "0"
+  },
+  {
+    "class": "CloudTrailConfig",
+    "method": "with_cloud_trail_config",
+    "field": "flush_interval_seconds",
+    "env": "FLOCI_SERVICES_CLOUDTRAIL_FLUSH_INTERVAL_SECONDS",
+    "java_type": "int",
+    "default": "60"
+  },
+  {
+    "class": "CodeArtifactConfig",
+    "method": "with_code_artifact_config",
+    "field": "maven_url",
+    "env": "FLOCI_SERVICES_CODEARTIFACT_MAVEN_URL",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "CodeArtifactConfig",
+    "method": "with_code_artifact_config",
+    "field": "maven_token",
+    "env": "FLOCI_SERVICES_CODEARTIFACT_MAVEN_TOKEN",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "CodeArtifactConfig",
+    "method": "with_code_artifact_config",
+    "field": "maven_image",
+    "env": "FLOCI_SERVICES_CODEARTIFACT_MAVEN_IMAGE",
+    "java_type": "String",
+    "default": "'dzikoysk/reposilite:3.6.3'"
+  },
+  {
+    "class": "CodeArtifactConfig",
+    "method": "with_code_artifact_config",
+    "field": "npm_image",
+    "env": "FLOCI_SERVICES_CODEARTIFACT_NPM_IMAGE",
+    "java_type": "String",
+    "default": "'verdaccio/verdaccio:6.10.4'"
+  },
+  {
+    "class": "CodeArtifactConfig",
+    "method": "with_code_artifact_config",
+    "field": "pypi_image",
+    "env": "FLOCI_SERVICES_CODEARTIFACT_PYPI_IMAGE",
+    "java_type": "String",
+    "default": "'pypiserver/pypiserver:v2.4.2'"
+  },
+  {
+    "class": "CodeArtifactConfig",
+    "method": "with_code_artifact_config",
+    "field": "nuget_image",
+    "env": "FLOCI_SERVICES_CODEARTIFACT_NUGET_IMAGE",
+    "java_type": "String",
+    "default": "'bagetter/bagetter:1.6.5'"
+  },
+  {
+    "class": "CodeArtifactConfig",
+    "method": "with_code_artifact_config",
+    "field": "cargo_image",
+    "env": "FLOCI_SERVICES_CODEARTIFACT_CARGO_IMAGE",
+    "java_type": "String",
+    "default": "'ghcr.io/kellnr/kellnr:5.14.1'"
+  },
+  {
+    "class": "CodePipelineConfig",
+    "method": "with_code_pipeline_config",
+    "field": "source_poll_interval_ms",
+    "env": "FLOCI_SERVICES_CODEPIPELINE_SOURCE_POLL_INTERVAL_MS",
+    "java_type": "long",
+    "default": "500"
+  },
+  {
+    "class": "CodePipelineConfig",
+    "method": "with_code_pipeline_config",
+    "field": "worker_poll_interval_ms",
+    "env": "FLOCI_SERVICES_CODEPIPELINE_WORKER_POLL_INTERVAL_MS",
+    "java_type": "long",
+    "default": "100"
+  },
+  {
+    "class": "ControlTowerConfig",
+    "method": "with_control_tower_config",
+    "field": "seed_landing_zone",
+    "env": "FLOCI_SERVICES_CONTROLTOWER_SEED_LANDING_ZONE",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "CurConfig",
+    "method": "with_cur_config",
+    "field": "emit_mode",
+    "env": "FLOCI_SERVICES_CUR_EMIT_MODE",
+    "java_type": "String",
+    "default": "'synchronous'"
+  },
+  {
+    "class": "CurConfig",
+    "method": "with_cur_config",
+    "field": "staging_bucket",
+    "env": "FLOCI_SERVICES_CUR_STAGING_BUCKET",
+    "java_type": "String",
+    "default": "'floci-cur-staging'"
+  },
+  {
+    "class": "DocumentDbConfig",
+    "method": "with_document_db_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_DOCDB_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "DocumentDbConfig",
+    "method": "with_document_db_config",
+    "field": "default_image",
+    "env": "FLOCI_SERVICES_DOCDB_DEFAULT_IMAGE",
+    "java_type": "String",
+    "default": "'mongo:7.0'"
+  },
+  {
+    "class": "DocumentDbConfig",
+    "method": "with_document_db_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_DOCDB_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "DsqlConfig",
+    "method": "with_dsql_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_DSQL_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "DsqlConfig",
+    "method": "with_dsql_config",
+    "field": "port",
+    "env": "FLOCI_SERVICES_DSQL_PORT",
+    "java_type": "int",
+    "default": "5432"
+  },
+  {
+    "class": "DsqlConfig",
+    "method": "with_dsql_config",
+    "field": "endpoint_suffix",
+    "env": "FLOCI_SERVICES_DSQL_ENDPOINT_SUFFIX",
+    "java_type": "String",
+    "default": "'localhost.floci.io'"
+  },
+  {
+    "class": "DsqlConfig",
+    "method": "with_dsql_config",
+    "field": "image",
+    "env": "FLOCI_SERVICES_DSQL_IMAGE",
+    "java_type": "String",
+    "default": "'postgres:16-alpine'"
+  },
+  {
+    "class": "DsqlConfig",
+    "method": "with_dsql_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_DSQL_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "ElbConfig",
+    "method": "with_elb_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_ELB_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "default_release_label",
+    "env": "FLOCI_SERVICES_EMR_DEFAULT_RELEASE_LABEL",
+    "java_type": "String",
+    "default": "'emr-7.5.0'"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "cluster_startup_delay_seconds",
+    "env": "FLOCI_SERVICES_EMR_CLUSTER_STARTUP_DELAY_SECONDS",
+    "java_type": "int",
+    "default": "0"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "step_duration_seconds",
+    "env": "FLOCI_SERVICES_EMR_STEP_DURATION_SECONDS",
+    "java_type": "int",
+    "default": "0"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "cluster_termination_delay_seconds",
+    "env": "FLOCI_SERVICES_EMR_CLUSTER_TERMINATION_DELAY_SECONDS",
+    "java_type": "int",
+    "default": "0"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "runner_mode",
+    "env": "FLOCI_SERVICES_EMR_RUNNER_MODE",
+    "java_type": "String",
+    "default": "'immediate'"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_EMR_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "image_template",
+    "env": "FLOCI_SERVICES_EMR_IMAGE_TEMPLATE",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "hive_image_template",
+    "env": "FLOCI_SERVICES_EMR_HIVE_IMAGE_TEMPLATE",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "yarn_node_memory_mb",
+    "env": "FLOCI_SERVICES_EMR_YARN_NODE_MEMORY_MB",
+    "java_type": "int",
+    "default": "4096"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "yarn_node_vcores",
+    "env": "FLOCI_SERVICES_EMR_YARN_NODE_VCORES",
+    "java_type": "int",
+    "default": "4"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "yarn_max_worker_nodes",
+    "env": "FLOCI_SERVICES_EMR_YARN_MAX_WORKER_NODES",
+    "java_type": "int",
+    "default": "4"
+  },
+  {
+    "class": "EmrConfig",
+    "method": "with_emr_config",
+    "field": "reconcile_containers_on_startup",
+    "env": "FLOCI_SERVICES_EMR_RECONCILE_CONTAINERS_ON_STARTUP",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "job_run_duration_seconds",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_JOB_RUN_DURATION_SECONDS",
+    "java_type": "int",
+    "default": "0"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "runner_mode",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_RUNNER_MODE",
+    "java_type": "String",
+    "default": "'immediate'"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "image_template",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_IMAGE_TEMPLATE",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "hive_image_template",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_HIVE_IMAGE_TEMPLATE",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "executor_containers",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_EXECUTOR_CONTAINERS",
+    "java_type": "int",
+    "default": "0"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "honour_architectures",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_HONOUR_ARCHITECTURES",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "EmrServerlessConfig",
+    "method": "with_emr_serverless_config",
+    "field": "reconcile_containers_on_startup",
+    "env": "FLOCI_SERVICES_EMRSERVERLESS_RECONCILE_CONTAINERS_ON_STARTUP",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "IdentityStoreConfig",
+    "method": "with_identity_store_config",
+    "field": "scim_bearer_token",
+    "env": "FLOCI_SERVICES_IDENTITYSTORE_SCIM_BEARER_TOKEN",
+    "java_type": "String",
+    "default": "'floci-scim-token'"
+  },
+  {
+    "class": "IotConfig",
+    "method": "with_iot_config",
+    "field": "mqtt_enabled",
+    "env": "FLOCI_SERVICES_IOT_MQTT_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "IotConfig",
+    "method": "with_iot_config",
+    "field": "mqtt_auto_start",
+    "env": "FLOCI_SERVICES_IOT_MQTT_AUTO_START",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "IotConfig",
+    "method": "with_iot_config",
+    "field": "mqtt_host",
+    "env": "FLOCI_SERVICES_IOT_MQTT_HOST",
+    "java_type": "String",
+    "default": "'0.0.0.0'"
+  },
+  {
+    "class": "IotConfig",
+    "method": "with_iot_config",
+    "field": "mqtt_port",
+    "env": "FLOCI_SERVICES_IOT_MQTT_PORT",
+    "java_type": "int",
+    "default": "1883"
+  },
+  {
+    "class": "IotConfig",
+    "method": "with_iot_config",
+    "field": "rule_sql_strict",
+    "env": "FLOCI_SERVICES_IOT_RULE_SQL_STRICT",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "IotConfig",
+    "method": "with_iot_config",
+    "field": "endpoint_address",
+    "env": "FLOCI_SERVICES_IOT_ENDPOINT_ADDRESS",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "IotConfig",
+    "method": "with_iot_config",
+    "field": "mqtt_tls_port",
+    "env": "FLOCI_SERVICES_IOT_MQTT_TLS_PORT",
+    "java_type": "int",
+    "default": "8883"
+  },
+  {
+    "class": "KinesisAnalyticsConfig",
+    "method": "with_kinesis_analytics_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_KINESIS_ANALYTICS_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "KinesisAnalyticsConfig",
+    "method": "with_kinesis_analytics_config",
+    "field": "default_image",
+    "env": "FLOCI_SERVICES_KINESIS_ANALYTICS_DEFAULT_IMAGE",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "MemoryDbConfig",
+    "method": "with_memory_db_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_MEMORYDB_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "MemoryDbConfig",
+    "method": "with_memory_db_config",
+    "field": "proxy_base_port",
+    "env": "FLOCI_SERVICES_MEMORYDB_PROXY_BASE_PORT",
+    "java_type": "int",
+    "default": "6400"
+  },
+  {
+    "class": "MemoryDbConfig",
+    "method": "with_memory_db_config",
+    "field": "default_image",
+    "env": "FLOCI_SERVICES_MEMORYDB_DEFAULT_IMAGE",
+    "java_type": "String",
+    "default": "'valkey/valkey:8'"
+  },
+  {
+    "class": "MemoryDbConfig",
+    "method": "with_memory_db_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_MEMORYDB_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_MWAA_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "default_postgres_image",
+    "env": "FLOCI_SERVICES_MWAA_DEFAULT_POSTGRES_IMAGE",
+    "java_type": "String",
+    "default": "'postgres:16-alpine'"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "supported_versions",
+    "env": "FLOCI_SERVICES_MWAA_SUPPORTED_VERSIONS",
+    "java_type": "List<String>",
+    "default": "None"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "default_version",
+    "env": "FLOCI_SERVICES_MWAA_DEFAULT_VERSION",
+    "java_type": "String",
+    "default": "'2.10.5'"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "proxy_base_port",
+    "env": "FLOCI_SERVICES_MWAA_PROXY_BASE_PORT",
+    "java_type": "int",
+    "default": "8700"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "data_path",
+    "env": "FLOCI_SERVICES_MWAA_DATA_PATH",
+    "java_type": "String",
+    "default": "'./data/mwaa'"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_MWAA_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "dag_sync_interval_seconds",
+    "env": "FLOCI_SERVICES_MWAA_DAG_SYNC_INTERVAL_SECONDS",
+    "java_type": "int",
+    "default": "30"
+  },
+  {
+    "class": "MwaaConfig",
+    "method": "with_mwaa_config",
+    "field": "install_requirements",
+    "env": "FLOCI_SERVICES_MWAA_INSTALL_REQUIREMENTS",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "NeptuneConfig",
+    "method": "with_neptune_config",
+    "field": "proxy_base_port",
+    "env": "FLOCI_SERVICES_NEPTUNE_PROXY_BASE_PORT",
+    "java_type": "int",
+    "default": "8182"
+  },
+  {
+    "class": "NeptuneConfig",
+    "method": "with_neptune_config",
+    "field": "db_type",
+    "env": "FLOCI_SERVICES_NEPTUNE_DB_TYPE",
+    "java_type": "String",
+    "default": "'gremlin'"
+  },
+  {
+    "class": "NeptuneConfig",
+    "method": "with_neptune_config",
+    "field": "default_image",
+    "env": "FLOCI_SERVICES_NEPTUNE_DEFAULT_IMAGE",
+    "java_type": "String",
+    "default": "'tinkerpop/gremlin-server:3.7.3'"
+  },
+  {
+    "class": "NeptuneConfig",
+    "method": "with_neptune_config",
+    "field": "default_neo4j_image",
+    "env": "FLOCI_SERVICES_NEPTUNE_DEFAULT_NEO4J_IMAGE",
+    "java_type": "String",
+    "default": "'neo4j:5-community'"
+  },
+  {
+    "class": "NeptuneConfig",
+    "method": "with_neptune_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_NEPTUNE_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "OrganizationsConfig",
+    "method": "with_organizations_config",
+    "field": "scp_enforcement_enabled",
+    "env": "FLOCI_SERVICES_ORGANIZATIONS_SCP_ENFORCEMENT_ENABLED",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "OrganizationsConfig",
+    "method": "with_organizations_config",
+    "field": "management_account_email",
+    "env": "FLOCI_SERVICES_ORGANIZATIONS_MANAGEMENT_ACCOUNT_EMAIL",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "PricingConfig",
+    "method": "with_pricing_config",
+    "field": "snapshot_path",
+    "env": "FLOCI_SERVICES_PRICING_SNAPSHOT_PATH",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "QuickSightConfig",
+    "method": "with_quick_sight_config",
+    "field": "embed_base_url",
+    "env": "FLOCI_SERVICES_QUICKSIGHT_EMBED_BASE_URL",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "RdsDataConfig",
+    "method": "with_rds_data_config",
+    "field": "transaction_ttl_seconds",
+    "env": "FLOCI_SERVICES_RDS_DATA_TRANSACTION_TTL_SECONDS",
+    "java_type": "long",
+    "default": "180"
+  },
+  {
+    "class": "RdsDataConfig",
+    "method": "with_rds_data_config",
+    "field": "database_resuming_exception_enabled",
+    "env": "FLOCI_SERVICES_RDS_DATA_DATABASE_RESUMING_EXCEPTION_ENABLED",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "default_port",
+    "env": "FLOCI_SERVICES_REDSHIFT_DEFAULT_PORT",
+    "java_type": "int",
+    "default": "5439"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "image_version",
+    "env": "FLOCI_SERVICES_REDSHIFT_IMAGE_VERSION",
+    "java_type": "String",
+    "default": "'postgres:15-alpine'"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_REDSHIFT_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "poll_interval_ms",
+    "env": "FLOCI_SERVICES_REDSHIFT_POLL_INTERVAL_MS",
+    "java_type": "long",
+    "default": "1000"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "default_credential_duration_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_DEFAULT_CREDENTIAL_DURATION_SECONDS",
+    "java_type": "int",
+    "default": "900"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "proxy_handshake_timeout_millis",
+    "env": "FLOCI_SERVICES_REDSHIFT_PROXY_HANDSHAKE_TIMEOUT_MILLIS",
+    "java_type": "int",
+    "default": "10000"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "proxy_backend_connect_timeout_millis",
+    "env": "FLOCI_SERVICES_REDSHIFT_PROXY_BACKEND_CONNECT_TIMEOUT_MILLIS",
+    "java_type": "int",
+    "default": "5000"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "proxy_max_connections",
+    "env": "FLOCI_SERVICES_REDSHIFT_PROXY_MAX_CONNECTIONS",
+    "java_type": "int",
+    "default": "2000"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "spectrum_max_rows",
+    "env": "FLOCI_SERVICES_REDSHIFT_SPECTRUM_MAX_ROWS",
+    "java_type": "long",
+    "default": "1000000"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "automated_snapshots_enabled",
+    "env": "FLOCI_SERVICES_REDSHIFT_AUTOMATED_SNAPSHOTS_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "cloudwatch_metrics_enabled",
+    "env": "FLOCI_SERVICES_REDSHIFT_CLOUDWATCH_METRICS_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "snapshot_sweep_interval_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_SNAPSHOT_SWEEP_INTERVAL_SECONDS",
+    "java_type": "long",
+    "default": "60"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "snapshot_copy_enabled",
+    "env": "FLOCI_SERVICES_REDSHIFT_SNAPSHOT_COPY_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "snapshot_copy_sweep_interval_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_SNAPSHOT_COPY_SWEEP_INTERVAL_SECONDS",
+    "java_type": "long",
+    "default": "60"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "scheduled_actions_enabled",
+    "env": "FLOCI_SERVICES_REDSHIFT_SCHEDULED_ACTIONS_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "scheduled_action_sweep_interval_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_SCHEDULED_ACTION_SWEEP_INTERVAL_SECONDS",
+    "java_type": "long",
+    "default": "60"
+  },
+  {
+    "class": "RedshiftConfig",
+    "method": "with_redshift_config",
+    "field": "spectrum_lake_formation_enforcement",
+    "env": "FLOCI_SERVICES_REDSHIFT_SPECTRUM_LAKE_FORMATION_ENFORCEMENT",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "RedshiftDataConfig",
+    "method": "with_redshift_data_config",
+    "field": "result_ttl_hours",
+    "env": "FLOCI_SERVICES_REDSHIFT_DATA_RESULT_TTL_HOURS",
+    "java_type": "int",
+    "default": "24"
+  },
+  {
+    "class": "RedshiftDataConfig",
+    "method": "with_redshift_data_config",
+    "field": "max_concurrent_statements",
+    "env": "FLOCI_SERVICES_REDSHIFT_DATA_MAX_CONCURRENT_STATEMENTS",
+    "java_type": "int",
+    "default": "10"
+  },
+  {
+    "class": "RedshiftDataConfig",
+    "method": "with_redshift_data_config",
+    "field": "queue_capacity",
+    "env": "FLOCI_SERVICES_REDSHIFT_DATA_QUEUE_CAPACITY",
+    "java_type": "int",
+    "default": "100"
+  },
+  {
+    "class": "RedshiftDataConfig",
+    "method": "with_redshift_data_config",
+    "field": "shutdown_timeout_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_DATA_SHUTDOWN_TIMEOUT_SECONDS",
+    "java_type": "int",
+    "default": "10"
+  },
+  {
+    "class": "RedshiftServerlessConfig",
+    "method": "with_redshift_serverless_config",
+    "field": "snapshot_expiration_enabled",
+    "env": "FLOCI_SERVICES_REDSHIFT_SERVERLESS_SNAPSHOT_EXPIRATION_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "RedshiftServerlessConfig",
+    "method": "with_redshift_serverless_config",
+    "field": "snapshot_expiration_sweep_interval_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_SERVERLESS_SNAPSHOT_EXPIRATION_SWEEP_INTERVAL_SECONDS",
+    "java_type": "int",
+    "default": "60"
+  },
+  {
+    "class": "RedshiftServerlessConfig",
+    "method": "with_redshift_serverless_config",
+    "field": "snapshot_copy_enabled",
+    "env": "FLOCI_SERVICES_REDSHIFT_SERVERLESS_SNAPSHOT_COPY_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "RedshiftServerlessConfig",
+    "method": "with_redshift_serverless_config",
+    "field": "snapshot_copy_sweep_interval_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_SERVERLESS_SNAPSHOT_COPY_SWEEP_INTERVAL_SECONDS",
+    "java_type": "int",
+    "default": "60"
+  },
+  {
+    "class": "RedshiftServerlessConfig",
+    "method": "with_redshift_serverless_config",
+    "field": "scheduled_actions_enabled",
+    "env": "FLOCI_SERVICES_REDSHIFT_SERVERLESS_SCHEDULED_ACTIONS_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "RedshiftServerlessConfig",
+    "method": "with_redshift_serverless_config",
+    "field": "scheduled_action_sweep_interval_seconds",
+    "env": "FLOCI_SERVICES_REDSHIFT_SERVERLESS_SCHEDULED_ACTION_SWEEP_INTERVAL_SECONDS",
+    "java_type": "int",
+    "default": "60"
+  },
+  {
+    "class": "SageMakerConfig",
+    "method": "with_sage_maker_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_SAGEMAKER_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "SageMakerConfig",
+    "method": "with_sage_maker_config",
+    "field": "gpu_enabled",
+    "env": "FLOCI_SERVICES_SAGEMAKER_GPU_ENABLED",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "SageMakerConfig",
+    "method": "with_sage_maker_config",
+    "field": "gpu_mode",
+    "env": "FLOCI_SERVICES_SAGEMAKER_GPU_MODE",
+    "java_type": "String",
+    "default": "'cdi'"
+  },
+  {
+    "class": "SageMakerConfig",
+    "method": "with_sage_maker_config",
+    "field": "gpu_devices",
+    "env": "FLOCI_SERVICES_SAGEMAKER_GPU_DEVICES",
+    "java_type": "List<String>",
+    "default": "None"
+  },
+  {
+    "class": "ServiceQuotasConfig",
+    "method": "with_service_quotas_config",
+    "field": "standard_on_demand_vcpus",
+    "env": "FLOCI_SERVICES_SERVICEQUOTAS_STANDARD_ON_DEMAND_VCPUS",
+    "java_type": "int",
+    "default": "5"
+  },
+  {
+    "class": "SignerConfig",
+    "method": "with_signer_config",
+    "field": "mock_signing_jobs",
+    "env": "FLOCI_SERVICES_SIGNER_MOCK_SIGNING_JOBS",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "SsoOidcConfig",
+    "method": "with_sso_oidc_config",
+    "field": "local_principal_id",
+    "env": "FLOCI_SERVICES_SSOOIDC_LOCAL_PRINCIPAL_ID",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "SwfConfig",
+    "method": "with_swf_config",
+    "field": "timeout_sweep_enabled",
+    "env": "FLOCI_SERVICES_SWF_TIMEOUT_SWEEP_ENABLED",
+    "java_type": "boolean",
+    "default": "True"
+  },
+  {
+    "class": "SwfConfig",
+    "method": "with_swf_config",
+    "field": "timeout_sweep_interval_seconds",
+    "env": "FLOCI_SERVICES_SWF_TIMEOUT_SWEEP_INTERVAL_SECONDS",
+    "java_type": "long",
+    "default": "1"
+  },
+  {
+    "class": "TimestreamInfluxDbConfig",
+    "method": "with_timestream_influx_db_config",
+    "field": "mock",
+    "env": "FLOCI_SERVICES_TIMESTREAM_INFLUXDB_MOCK",
+    "java_type": "boolean",
+    "default": "False"
+  },
+  {
+    "class": "TimestreamInfluxDbConfig",
+    "method": "with_timestream_influx_db_config",
+    "field": "default_image",
+    "env": "FLOCI_SERVICES_TIMESTREAM_INFLUXDB_DEFAULT_IMAGE",
+    "java_type": "String",
+    "default": "'influxdb:2.7'"
+  },
+  {
+    "class": "TimestreamInfluxDbConfig",
+    "method": "with_timestream_influx_db_config",
+    "field": "host_port_base",
+    "env": "FLOCI_SERVICES_TIMESTREAM_INFLUXDB_HOST_PORT_BASE",
+    "java_type": "int",
+    "default": "8086"
+  },
+  {
+    "class": "TimestreamInfluxDbConfig",
+    "method": "with_timestream_influx_db_config",
+    "field": "readiness_timeout_seconds",
+    "env": "FLOCI_SERVICES_TIMESTREAM_INFLUXDB_READINESS_TIMEOUT_SECONDS",
+    "java_type": "int",
+    "default": "120"
+  },
+  {
+    "class": "TimestreamInfluxDbConfig",
+    "method": "with_timestream_influx_db_config",
+    "field": "docker_network",
+    "env": "FLOCI_SERVICES_TIMESTREAM_INFLUXDB_DOCKER_NETWORK",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "VerifiedPermissionsConfig",
+    "method": "with_verified_permissions_config",
+    "field": "cedar_url",
+    "env": "FLOCI_SERVICES_VERIFIEDPERMISSIONS_CEDAR_URL",
+    "java_type": "String",
+    "default": "None"
+  },
+  {
+    "class": "VerifiedPermissionsConfig",
+    "method": "with_verified_permissions_config",
+    "field": "cedar_image",
+    "env": "FLOCI_SERVICES_VERIFIEDPERMISSIONS_CEDAR_IMAGE",
+    "java_type": "String",
+    "default": "'floci/floci-sidecar-cedar:1.1.0'"
+  }
+]

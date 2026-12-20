@@ -1,0 +1,232 @@
+{
+  "oci/FunctionsConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "SERVER_IMAGE": "fnproject/fnserver:latest",
+    "SERVER_BASE_PORT": "8085",
+    "SERVER_MAX_PORT": "8094",
+    "STARTUP_TIMEOUT_SECONDS": "120"
+  },
+  "oci/OkeConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "DEFAULT_IMAGE": "rancher/k3s:v1.30.1-k3s1",
+    "API_SERVER_BASE_PORT": "6443",
+    "API_SERVER_MAX_PORT": "6452",
+    "KUBECONFIG_AUTH": "exec",
+    "ENDPOINT_MODE": "host",
+    "READY_TIMEOUT_SECONDS": "300"
+  },
+  "oci/PsqlConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "IMAGE": "postgres:{major}-alpine",
+    "BASE_PORT": "15432",
+    "MAX_PORT": "15441",
+    "READY_TIMEOUT_SECONDS": "120"
+  },
+  "gcp/ComputeConfig": {
+    "ENABLED": "true",
+    "OPERATION_DELAY_MS": "50",
+    "MOCK": "true",
+    "DEFAULT_IMAGE": "debian:12",
+    "INSTANCE_RESOURCE_LIMITS": "true",
+    "ALLOW_PRIVILEGED_CONTAINERS": "false",
+    "RECONCILE_CONTAINERS_ON_STARTUP": "true",
+    "LAUNCH_TIMEOUT": "300s",
+    "STARTUP_SCRIPT_TIMEOUT": "1800s",
+    "SHUTDOWN_SCRIPT_TIMEOUT": "90s",
+    "METADATA_SERVER_ENABLED": "true",
+    "METADATA_SERVER_DEFAULT_WAIT_TIMEOUT": "300s"
+  },
+  "gcp/BigQueryConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "UPLOAD_SESSION_IDLE_TIMEOUT_SECONDS": "604800",
+    "UPLOAD_SESSION_SWEEP_INTERVAL_SECONDS": "3600",
+    "DUCK_DEFAULT_IMAGE": "floci/floci-duck:latest"
+  },
+  "gcp/CloudRunConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "EXECUTION_DEFAULT_PORT": "8080",
+    "EXECUTION_STARTUP_TIMEOUT": "240s",
+    "EXECUTION_REQUEST_TIMEOUT": "300s",
+    "EXECUTION_OPERATION_TIMEOUT": "300s",
+    "EXECUTION_CLEANUP_TIMEOUT": "15s",
+    "EXECUTION_MAX_WORKER_INSTANCES": "1"
+  },
+  "gcp/CloudSqlConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "POSTGRES15_IMAGE": "postgres:15.18-alpine",
+    "POSTGRES16_IMAGE": "postgres:16.14-alpine",
+    "POSTGRES17_IMAGE": "postgres:17.10-alpine",
+    "POSTGRES18_IMAGE": "postgres:18.4-alpine",
+    "MYSQL80_IMAGE": "mysql:8.0.46",
+    "MYSQL84_IMAGE": "mysql:8.4.11",
+    "STARTUP_TIMEOUT_SECONDS": "90"
+  },
+  "gcp/GcsConfig": {
+    "ENABLED": "true",
+    "UPLOAD_SESSION_IDLE_TIMEOUT_SECONDS": "604800",
+    "UPLOAD_SESSION_SWEEP_INTERVAL_SECONDS": "3600",
+    "SOFT_DELETE_SWEEP_INTERVAL_SECONDS": "3600"
+  },
+  "gcp/GkeConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "DEFAULT_IMAGE": "rancher/k3s:latest",
+    "API_SERVER_BASE_PORT": "6550",
+    "API_SERVER_MAX_PORT": "6559",
+    "KEEP_RUNNING_ON_SHUTDOWN": "false",
+    "ENDPOINT_MODE": "host"
+  },
+  "gcp/IamConfig": {
+    "ENABLED": "true",
+    "AUTHORIZATION_MODE": "disabled"
+  },
+  "gcp/KafkaConfig": {
+    "ENABLED": "true",
+    "MOCK": "false",
+    "DEFAULT_IMAGE": "redpandadata/redpanda:latest",
+    "CONNECT_IMAGE": "apache/kafka:4.3.1"
+  },
+  "gcp/SchedulerConfig": {
+    "ENABLED": "true",
+    "INVOCATION_ENABLED": "true",
+    "TICK_INTERVAL_SECONDS": "10"
+  },
+  "gcp/ServiceUsageConfig": {
+    "ENABLED": "true",
+    "ENFORCEMENT_ENABLED": "false",
+    "DEFAULT_ENABLED": "analyticshub.googleapis.com,apptopology.googleapis.com,bigquery.googleapis.com,bigqueryconnection.googleapis.com,bigquerydatapolicy.googleapis.com,bigquerydatatransfer.googleapis.com,bigquerymigration.googleapis.com,bigqueryreservation.googleapis.com,bigquerystorage.googleapis.com,cloudapis.googleapis.com,cloudtrace.googleapis.com,dataform.googleapis.com,dataplex.googleapis.com,datastore.googleapis.com,logging.googleapis.com,monitoring.googleapis.com,servicemanagement.googleapis.com,serviceusage.googleapis.com,sql-component.googleapis.com,storage-api.googleapis.com,storage-component.googleapis.com,storage.googleapis.com,telemetry.googleapis.com"
+  },
+  "az/AciConfig": {
+    "ENABLED": "true",
+    "MOCKED": "true",
+    "BASE_PORT": "7500",
+    "MAX_PORT": "7509"
+  },
+  "az/AcrConfig": {
+    "ENABLED": "true",
+    "MOCKED": "false",
+    "DEFAULT_IMAGE": "registry:2",
+    "BASE_PORT": "5000",
+    "MAX_PORT": "5009"
+  },
+  "az/AksConfig": {
+    "ENABLED": "true",
+    "MOCKED": "false",
+    "DEFAULT_IMAGE": "rancher/k3s:latest",
+    "API_SERVER_BASE_PORT": "6443",
+    "API_SERVER_MAX_PORT": "6452",
+    "KEEP_RUNNING_ON_SHUTDOWN": "false"
+  },
+  "az/ArmConfig": {
+    "ENABLED": "true",
+    "DEFAULT_SUBSCRIPTION_ID": "00000000-0000-0000-0000-000000000001"
+  },
+  "az/BlobConfig": {
+    "ENABLED": "true",
+    "HIERARCHICAL_NAMESPACE_ACCOUNTS": "devstoreaccount1"
+  },
+  "az/ContainerAppsConfig": {
+    "ENABLED": "true",
+    "MOCKED": "true",
+    "DNS_SUFFIX": "azurecontainerapps.io",
+    "INGRESS_TIMEOUT_SECONDS": "60"
+  },
+  "az/EventGridConfig": {
+    "ENABLED": "true",
+    "MAX_DELIVERY_ATTEMPTS": "30"
+  },
+  "az/ManagedIdentityConfig": {
+    "ENABLED": "true",
+    "APP_SERVICE_ENABLED": "true",
+    "APP_SERVICE_PATH": "msi/token",
+    "APP_SERVICE_HEADER_SECRET": "floci-az-msi-secret"
+  },
+  "az/MariaDbConfig": {
+    "ENABLED": "true",
+    "MOCKED": "false",
+    "IMAGE": "mariadb:10.11",
+    "STARTUP_TIMEOUT_SECONDS": "60",
+    "DEFAULT_PORT": "0"
+  },
+  "az/MonitorConfig": {
+    "ENABLED": "true",
+    "ACTIVITY_LOG_ENABLED": "true",
+    "ACTIVITY_LOG_CAPACITY": "10000",
+    "ACTIVITY_LOG_PAGE_SIZE": "1000"
+  },
+  "az/MySqlConfig": {
+    "ENABLED": "true",
+    "MOCKED": "false",
+    "IMAGE": "mysql:8.0",
+    "STARTUP_TIMEOUT_SECONDS": "60",
+    "DEFAULT_PORT": "0"
+  },
+  "az/PolicyConfig": {
+    "ENABLED": "true",
+    "ENFORCEMENT": "true",
+    "INSIGHTS": "true"
+  },
+  "az/PostgresConfig": {
+    "ENABLED": "true",
+    "MOCKED": "false",
+    "IMAGE": "postgres:17-alpine",
+    "STARTUP_TIMEOUT_SECONDS": "60",
+    "DEFAULT_PORT": "0"
+  },
+  "az/RedisConfig": {
+    "ENABLED": "true",
+    "MOCKED": "false",
+    "DEFAULT_IMAGE": "valkey/valkey:8-alpine",
+    "BASE_PORT": "6379",
+    "MAX_PORT": "6388",
+    "MAX_MEMORY": "256mb",
+    "TLS_ENABLED": "false"
+  },
+  "az/ServiceBusConfig": {
+    "ENABLED": "true",
+    "MOCKED": "true",
+    "START_ON_BOOT": "false",
+    "AMQP_PORT": "5673",
+    "AMQP_TLS_PORT": "5674",
+    "ARTEMIS_IMAGE": "apache/artemis:2.57.0",
+    "MAX_DELIVERY_COUNT": "10",
+    "LOCK_DURATION_SECONDS": "60"
+  },
+  "az/SignalRConfig": {
+    "ENABLED": "true",
+    "ACCESS_KEY": "bG9jYWwtc2lnbmFsci1kZXZlbG9wbWVudC1rZXk="
+  },
+  "az/SqlConfig": {
+    "ENABLED": "true",
+    "ACCEPT_EULA": "N",
+    "IMAGE": "mcr.microsoft.com/mssql/server:2025-latest",
+    "SA_PASSWORD": "FlociAz_Strong123!",
+    "STARTUP_TIMEOUT_SECONDS": "60",
+    "DEFAULT_PORT": "0"
+  },
+  "az/VmConfig": {
+    "ENABLED": "true",
+    "MOCKED": "true",
+    "DEFAULT_IMAGE": "ubuntu:22.04"
+  },
+  "az/FunctionsConfig": {
+    "ENABLED": "true",
+    "MOCKED": "false",
+    "EPHEMERAL": "false",
+    "CONTAINER_IDLE_TIMEOUT_SECONDS": "300"
+  },
+  "az/EntraConfig": {
+    "ENABLED": "true",
+    "DEFAULT_TENANT_ID": "00000000-0000-0000-0000-000000000002",
+    "TOKEN_LIFETIME_SECONDS": "3599",
+    "VALIDATE_TOKENS": "false",
+    "VALIDATE_CLIENT_CREDENTIALS": "false",
+    "VALIDATE_USER_CREDENTIALS": "false"
+  }
+}

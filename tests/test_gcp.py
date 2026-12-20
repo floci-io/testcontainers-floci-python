@@ -24,16 +24,18 @@ from floci.gcp.config import (
 )
 from tests.https import https_status
 from tests.images import GCP_TEST_IMAGE
+from tests.service_defaults import default_environment
 
 # Token -> has a mock switch: the emulator's ServicesConfig (floci-gcp,
 # config/EmulatorConfig.java). No service is mocked by default.
 SERVICES = {
+    "CLOUDBILLING": False,
     "BIGQUERY": True,
     "CLOUDFUNCTIONS": False,
     "CLOUDRUN": True,
     "CLOUDSQL": True,
     "CLOUDTASKS": False,
-    "COMPUTE": False,
+    "COMPUTE": True,
     "DATASTORE": False,
     "EVENTARC": False,
     "FIREBASEAUTH": False,
@@ -168,7 +170,7 @@ def test_mock_switch_and_defaults_match_the_emulator(config: type[GcpServiceConf
     default = config()
     assert default.enabled
     assert issubclass(config, GcpMockableServiceConfig) == SERVICES[config.TOKEN]
-    assert getattr(default, "mock", False) is False
+    assert getattr(default, "mock", False) is (config.TOKEN == "COMPUTE")
 
 
 @pytest.mark.parametrize("config", SERVICE_CONFIGS, ids=lambda config: config.TOKEN)
@@ -179,11 +181,11 @@ def test_enabled_is_always_emitted_and_the_rest_only_when_enabled(
     assert env_of(config(enabled=False)) == {f"{prefix}ENABLED": "false"}
 
     if issubclass(config, GcpMockableServiceConfig):
-        assert env_of(config()) == {f"{prefix}ENABLED": "true", f"{prefix}MOCK": "false"}
+        assert env_of(config()) == default_environment("gcp", config)
         assert env_of(config(mock=True))[f"{prefix}MOCK"] == "true"
         assert env_of(config(enabled=False, mock=True)) == {f"{prefix}ENABLED": "false"}
     else:
-        assert env_of(config()) == {f"{prefix}ENABLED": "true"}
+        assert env_of(config()) == default_environment("gcp", config)
 
 
 @pytest.mark.parametrize("config", SERVICE_CONFIGS, ids=lambda config: config.TOKEN)
@@ -288,7 +290,7 @@ def test_socket_table_matches_the_service_configs() -> None:
     for svc in table.values():
         assert svc.mockable
         assert svc.mock_setting == "MOCK"
-        assert not svc.mocked_by_default
+        assert svc.mocked_by_default is (svc.token == "COMPUTE")
     assert {token for token, svc in table.items() if svc.spawns is not None} == {"BIGQUERY"}
 
 
@@ -314,11 +316,12 @@ def test_no_socket_for_the_services_without_containers() -> None:
 def test_mockable_service_needs_the_socket_only_while_not_mocked(
     config: type[GcpMockableServiceConfig],
 ) -> None:
-    assert all_disabled().with_service_config(config()).needs_docker_socket()
+    assert all_disabled().with_service_config(config(mock=False)).needs_docker_socket()
     assert not all_disabled().with_service_config(config(mock=True)).needs_docker_socket()
     # Enabled through a raw env var, with the mock switch left at the emulator's default.
     raw = all_disabled().with_env(GCP.service_env(config.TOKEN, "ENABLED"), "true")
-    assert raw.needs_docker_socket()
+    assert raw.needs_docker_socket() is (config.TOKEN != "COMPUTE")
+    assert raw.with_env(GCP.service_env(config.TOKEN, "MOCK"), "false").needs_docker_socket()
     assert not raw.with_env(GCP.service_env(config.TOKEN, "MOCK"), "true").needs_docker_socket()
 
 

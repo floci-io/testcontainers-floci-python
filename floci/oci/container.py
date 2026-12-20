@@ -12,12 +12,16 @@ from floci.core import (
     FlociBaseContainer,
     SocketService,
 )
+from floci.oci.config import SERVICE_CONFIGS
 from floci.oci.config.services import (
     FunctionsConfig,
+    GovernanceRulesConfig,
     IdentityConfig,
     KmsConfig,
     ObjectStorageConfig,
     OkeConfig,
+    OrganizationsConfig,
+    PsqlConfig,
     QueueConfig,
     StreamingConfig,
     VaultConfig,
@@ -39,6 +43,7 @@ OCI = CloudDescriptor(
     socket_services=(
         SocketService("FUNCTIONS", mockable=True),
         SocketService("OKE", mockable=True),
+        SocketService("PSQL", mockable=True),
     ),
     default_env={
         # The extra HTTPS port defaults to 443, which an unprivileged container cannot bind.
@@ -239,4 +244,22 @@ class FlociOciContainer(FlociBaseContainer):
 
     def with_vault_config(self, config: VaultConfig) -> FlociOciContainer:
         self.with_service_config(config)
+        return self
+
+    def with_governancerules_config(self, config: GovernanceRulesConfig) -> FlociOciContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_organizations_config(self, config: OrganizationsConfig) -> FlociOciContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_psql_config(self, config: PsqlConfig) -> FlociOciContainer:
+        self.with_service_config(config)
+        return self
+
+    def disable_all_services(self) -> FlociOciContainer:
+        """Disable every registered service configuration."""
+        for factory in SERVICE_CONFIGS:
+            self.with_service_config(factory(enabled=False))
         return self

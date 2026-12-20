@@ -1,0 +1,202 @@
+{
+  "AccessAnalyzerConfig": {
+    "token": "ACCESSANALYZER",
+    "method": "with_access_analyzer_config"
+  },
+  "AccountConfig": {
+    "token": "ACCOUNT",
+    "method": "with_account_config"
+  },
+  "AppIntegrationsConfig": {
+    "token": "APPINTEGRATIONS",
+    "method": "with_app_integrations_config"
+  },
+  "ApsConfig": {
+    "token": "APS",
+    "method": "with_aps_config"
+  },
+  "BcmPricingCalculatorConfig": {
+    "token": "BCM_PRICING_CALCULATOR",
+    "method": "with_bcm_pricing_calculator_config"
+  },
+  "BedrockConfig": {
+    "token": "BEDROCK",
+    "method": "with_bedrock_config"
+  },
+  "BedrockAgentCoreControlConfig": {
+    "token": "BEDROCK_AGENT_CORE_CONTROL",
+    "method": "with_bedrock_agent_core_control_config"
+  },
+  "BudgetsConfig": {
+    "token": "BUDGETS",
+    "method": "with_budgets_config"
+  },
+  "CloudHsmV2Config": {
+    "token": "CLOUDHSMV2",
+    "method": "with_cloud_hsm_v2_config"
+  },
+  "CodeGuruReviewerConfig": {
+    "token": "CODEGURUREVIEWER",
+    "method": "with_code_guru_reviewer_config"
+  },
+  "CognitoIdentityConfig": {
+    "token": "COGNITOIDENTITY",
+    "method": "with_cognito_identity_config"
+  },
+  "ComprehendConfig": {
+    "token": "COMPREHEND",
+    "method": "with_comprehend_config"
+  },
+  "ConfigServiceConfig": {
+    "token": "CONFIGSERVICE",
+    "method": "with_config_service_config"
+  },
+  "ConnectConfig": {
+    "token": "CONNECT",
+    "method": "with_connect_config"
+  },
+  "ControlCatalogConfig": {
+    "token": "CONTROLCATALOG",
+    "method": "with_control_catalog_config"
+  },
+  "DataSyncConfig": {
+    "token": "DATASYNC",
+    "method": "with_data_sync_config"
+  },
+  "DetectiveConfig": {
+    "token": "DETECTIVE",
+    "method": "with_detective_config"
+  },
+  "DlmConfig": {
+    "token": "DLM",
+    "method": "with_dlm_config"
+  },
+  "DmsConfig": {
+    "token": "DMS",
+    "method": "with_dms_config"
+  },
+  "Ec2InstanceConnectConfig": {
+    "token": "EC2INSTANCECONNECT",
+    "method": "with_ec2_instance_connect_config"
+  },
+  "EfsConfig": {
+    "token": "EFS",
+    "method": "with_efs_config"
+  },
+  "ElasticBeanstalkConfig": {
+    "token": "ELASTICBEANSTALK",
+    "method": "with_elastic_beanstalk_config"
+  },
+  "EventBridgeV2Config": {
+    "token": "EVENTBRIDGEV2",
+    "method": "with_event_bridge_v2_config"
+  },
+  "FisConfig": {
+    "token": "FIS",
+    "method": "with_fis_config"
+  },
+  "GlobalAcceleratorConfig": {
+    "token": "GLOBALACCELERATOR",
+    "method": "with_global_accelerator_config"
+  },
+  "GuardDutyConfig": {
+    "token": "GUARDDUTY",
+    "method": "with_guard_duty_config"
+  },
+  "Inspector2Config": {
+    "token": "INSPECTOR2",
+    "method": "with_inspector2_config"
+  },
+  "IotDataConfig": {
+    "token": "IOTDATA",
+    "method": "with_iot_data_config"
+  },
+  "LakeFormationConfig": {
+    "token": "LAKEFORMATION",
+    "method": "with_lake_formation_config"
+  },
+  "LightsailConfig": {
+    "token": "LIGHTSAIL",
+    "method": "with_lightsail_config"
+  },
+  "Macie2Config": {
+    "token": "MACIE2",
+    "method": "with_macie2_config"
+  },
+  "MarketplaceConfig": {
+    "token": "MARKETPLACE",
+    "method": "with_marketplace_config"
+  },
+  "NetworkFirewallConfig": {
+    "token": "NETWORKFIREWALL",
+    "method": "with_network_firewall_config"
+  },
+  "OamConfig": {
+    "token": "OAM",
+    "method": "with_oam_config"
+  },
+  "PaymentCryptographyConfig": {
+    "token": "PAYMENTCRYPTOGRAPHY",
+    "method": "with_payment_cryptography_config"
+  },
+  "RamConfig": {
+    "token": "RAM",
+    "method": "with_ram_config"
+  },
+  "RekognitionConfig": {
+    "token": "REKOGNITION",
+    "method": "with_rekognition_config"
+  },
+  "ResourceExplorer2Config": {
+    "token": "RESOURCEEXPLORER2",
+    "method": "with_resource_explorer2_config"
+  },
+  "ResourceGroupsConfig": {
+    "token": "RESOURCE_GROUPS",
+    "method": "with_resource_groups_config"
+  },
+  "Route53ResolverConfig": {
+    "token": "ROUTE53RESOLVER",
+    "method": "with_route53_resolver_config"
+  },
+  "RumConfig": {
+    "token": "RUM",
+    "method": "with_rum_config"
+  },
+  "S3TablesConfig": {
+    "token": "S3TABLES",
+    "method": "with_s3_tables_config"
+  },
+  "S3VectorsConfig": {
+    "token": "S3VECTORS",
+    "method": "with_s3_vectors_config"
+  },
+  "SecurityHubConfig": {
+    "token": "SECURITYHUB",
+    "method": "with_security_hub_config"
+  },
+  "ServiceCatalogConfig": {
+    "token": "SERVICECATALOG",
+    "method": "with_service_catalog_config"
+  },
+  "SsoAdminConfig": {
+    "token": "SSOADMIN",
+    "method": "with_sso_admin_config"
+  },
+  "TranscribeConfig": {
+    "token": "TRANSCRIBE",
+    "method": "with_transcribe_config"
+  },
+  "TranslateConfig": {
+    "token": "TRANSLATE",
+    "method": "with_translate_config"
+  },
+  "WafV2Config": {
+    "token": "WAFV2",
+    "method": "with_waf_v2_config"
+  },
+  "XrayConfig": {
+    "token": "XRAY",
+    "method": "with_xray_config"
+  }
+}

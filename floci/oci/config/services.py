@@ -50,9 +50,25 @@ class OciMockableServiceConfig(OciServiceConfig):
 
 @dataclass
 class FunctionsConfig(OciMockableServiceConfig):
-    """Functions. Invocations run on an Fn Project server sibling container."""
+    """Functions service settings, matching the Java configuration contract."""
 
     TOKEN: ClassVar[str] = "FUNCTIONS"
+
+    mock: bool = False
+    server_image: str = "fnproject/fnserver:latest"
+    server_base_port: int = 8085
+    server_ports_count: int = 10
+    startup_timeout_seconds: int = 120
+
+    def settings(self) -> dict[str, object]:
+        settings: dict[str, object] = {
+            "MOCK": self.mock,
+            "SERVER_IMAGE": self.server_image,
+            "SERVER_BASE_PORT": self.server_base_port,
+            "SERVER_MAX_PORT": self.server_base_port + self.server_ports_count - 1,
+            "STARTUP_TIMEOUT_SECONDS": self.startup_timeout_seconds,
+        }
+        return settings
 
 
 @dataclass
@@ -78,9 +94,29 @@ class ObjectStorageConfig(OciServiceConfig):
 
 @dataclass
 class OkeConfig(OciMockableServiceConfig):
-    """Container Engine for Kubernetes. Each cluster is a k3s sibling container."""
+    """Oke service settings, matching the Java configuration contract."""
 
     TOKEN: ClassVar[str] = "OKE"
+
+    mock: bool = False
+    default_image: str = "rancher/k3s:v1.30.1-k3s1"
+    api_server_base_port: int = 6443
+    api_server_ports_count: int = 10
+    kubeconfig_auth: str = "exec"
+    endpoint_mode: str = "host"
+    ready_timeout_seconds: int = 300
+
+    def settings(self) -> dict[str, object]:
+        settings: dict[str, object] = {
+            "MOCK": self.mock,
+            "DEFAULT_IMAGE": self.default_image,
+            "API_SERVER_BASE_PORT": self.api_server_base_port,
+            "API_SERVER_MAX_PORT": self.api_server_base_port + self.api_server_ports_count - 1,
+            "KUBECONFIG_AUTH": self.kubeconfig_auth,
+            "ENDPOINT_MODE": self.endpoint_mode,
+            "READY_TIMEOUT_SECONDS": self.ready_timeout_seconds,
+        }
+        return settings
 
 
 @dataclass
@@ -102,3 +138,40 @@ class VaultConfig(OciServiceConfig):
     """Vault and secrets."""
 
     TOKEN: ClassVar[str] = "VAULT"
+
+
+@dataclass
+class GovernanceRulesConfig(OciServiceConfig):
+    """Organization governance rules."""
+
+    TOKEN: ClassVar[str] = "GOVERNANCERULES"
+
+
+@dataclass
+class OrganizationsConfig(OciServiceConfig):
+    """Organization and tenancy administration."""
+
+    TOKEN: ClassVar[str] = "ORGANIZATIONS"
+
+
+@dataclass
+class PsqlConfig(OciMockableServiceConfig):
+    """Psql service settings, matching the Java configuration contract."""
+
+    TOKEN: ClassVar[str] = "PSQL"
+
+    image: str = "postgres:{major}-alpine"
+    base_port: int = 15432
+    ports_count: int = 10
+    ready_timeout_seconds: int = 120
+    mock: bool = False
+
+    def settings(self) -> dict[str, object]:
+        settings: dict[str, object] = {
+            "MOCK": self.mock,
+            "IMAGE": self.image,
+            "BASE_PORT": self.base_port,
+            "MAX_PORT": self.base_port + self.ports_count - 1,
+            "READY_TIMEOUT_SECONDS": self.ready_timeout_seconds,
+        }
+        return settings

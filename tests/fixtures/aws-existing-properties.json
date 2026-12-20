@@ -1,0 +1,1286 @@
+{
+  "new_properties": [
+    {
+      "class": "ApiGatewayConfig",
+      "property": "vtl_max_loops",
+      "value": 37,
+      "key": "FLOCI_SERVICES_APIGATEWAY_VTL_MAX_LOOPS",
+      "expected": "37"
+    },
+    {
+      "class": "ApiGatewayConfig",
+      "property": "vtl_max_output_chars",
+      "value": 37,
+      "key": "FLOCI_SERVICES_APIGATEWAY_VTL_MAX_OUTPUT_CHARS",
+      "expected": "37"
+    },
+    {
+      "class": "ApiGatewayConfig",
+      "property": "vtl_timeout_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_APIGATEWAY_VTL_TIMEOUT_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "backend",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_BACKEND",
+      "expected": "custom-value"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "proxy_url",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_URL",
+      "expected": "custom-value"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "proxy_api_key",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_API_KEY",
+      "expected": "custom-value"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "proxy_default_model",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_DEFAULT_MODEL",
+      "expected": "custom-value"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "proxy_model_mapping",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_MODEL_MAPPING",
+      "expected": "custom-value"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "proxy_passthrough",
+      "value": true,
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_PASSTHROUGH",
+      "expected": "true"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "proxy_request_timeout_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_REQUEST_TIMEOUT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "BedrockRuntimeConfig",
+      "property": "proxy_error_body_timeout_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_BEDROCK_RUNTIME_PROXY_ERROR_BODY_TIMEOUT_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "CloudFormationConfig",
+      "property": "deleted_stack_retention_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_CLOUDFORMATION_DELETED_STACK_RETENTION_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "CloudFormationConfig",
+      "property": "allow_stub_lambda_code",
+      "value": true,
+      "key": "FLOCI_SERVICES_CLOUDFORMATION_ALLOW_STUB_LAMBDA_CODE",
+      "expected": "true"
+    },
+    {
+      "class": "CloudFormationConfig",
+      "property": "allow_stub_unsupported_resource_types",
+      "value": false,
+      "key": "FLOCI_SERVICES_CLOUDFORMATION_ALLOW_STUB_UNSUPPORTED_RESOURCE_TYPES",
+      "expected": "false"
+    },
+    {
+      "class": "CodeBuildConfig",
+      "property": "docker_network",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_CODEBUILD_DOCKER_NETWORK",
+      "expected": "custom-value"
+    },
+    {
+      "class": "CognitoConfig",
+      "property": "enforce_token_validity_limits",
+      "value": false,
+      "key": "FLOCI_SERVICES_COGNITO_ENFORCE_TOKEN_VALIDITY_LIMITS",
+      "expected": "false"
+    },
+    {
+      "class": "CognitoConfig",
+      "property": "google_issuer",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_COGNITO_GOOGLE_ISSUER",
+      "expected": "custom-value"
+    },
+    {
+      "class": "DynamoDbConfig",
+      "property": "vector_index_allocation_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_DYNAMODB_VECTOR_INDEX_ALLOCATION_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "DynamoDbConfig",
+      "property": "vector_index_backfill_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_DYNAMODB_VECTOR_INDEX_BACKFILL_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "DynamoDbConfig",
+      "property": "backend",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_DYNAMODB_BACKEND",
+      "expected": "custom-value"
+    },
+    {
+      "class": "DynamoDbConfig",
+      "property": "local_endpoint",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_DYNAMODB_LOCAL_ENDPOINT",
+      "expected": "custom-value"
+    },
+    {
+      "class": "DynamoDbConfig",
+      "property": "local_connect_timeout_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_DYNAMODB_LOCAL_CONNECT_TIMEOUT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "DynamoDbConfig",
+      "property": "local_request_timeout_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_DYNAMODB_LOCAL_REQUEST_TIMEOUT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "DynamoDbConfig",
+      "property": "latest_restorable_lag_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_DYNAMODB_LATEST_RESTORABLE_LAG_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "ssh_port_range_start",
+      "value": 37,
+      "key": "FLOCI_SERVICES_EC2_SSH_PORT_RANGE_START",
+      "expected": "37"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "ssh_port_range_end",
+      "value": 37,
+      "key": "FLOCI_SERVICES_EC2_SSH_PORT_RANGE_END",
+      "expected": "37"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "publish_security_group_ports",
+      "value": false,
+      "key": "FLOCI_SERVICES_EC2_PUBLISH_SECURITY_GROUP_PORTS",
+      "expected": "false"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "app_port_range_start",
+      "value": 37,
+      "key": "FLOCI_SERVICES_EC2_APP_PORT_RANGE_START",
+      "expected": "37"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "max_published_ports_per_instance",
+      "value": 37,
+      "key": "FLOCI_SERVICES_EC2_MAX_PUBLISHED_PORTS_PER_INSTANCE",
+      "expected": "37"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "socat_image",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EC2_SOCAT_IMAGE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "aws_faithful_private_ip",
+      "value": true,
+      "key": "FLOCI_SERVICES_EC2_AWS_FAITHFUL_PRIVATE_IP",
+      "expected": "true"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "container_ips_routable",
+      "value": true,
+      "key": "FLOCI_SERVICES_EC2_CONTAINER_IPS_ROUTABLE",
+      "expected": "true"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "image_catalog_file",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EC2_IMAGE_CATALOG_PATH",
+      "expected": "custom-value"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "reconcile_containers_on_startup",
+      "value": false,
+      "key": "FLOCI_SERVICES_EC2_RECONCILE_CONTAINERS_ON_STARTUP",
+      "expected": "false"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "volume_block_devices",
+      "value": false,
+      "key": "FLOCI_SERVICES_EC2_VOLUME_BLOCK_DEVICES",
+      "expected": "false"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "volume_helper_image",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EC2_VOLUME_HELPER_IMAGE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "instance_resource_limits",
+      "value": false,
+      "key": "FLOCI_SERVICES_EC2_INSTANCE_RESOURCE_LIMITS",
+      "expected": "false"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "vpc_networks_enabled",
+      "value": false,
+      "key": "FLOCI_SERVICES_EC2_VPC_NETWORKS_ENABLED",
+      "expected": "false"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "vpc_networks_fallback_pool",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EC2_VPC_NETWORKS_FALLBACK_POOL",
+      "expected": "custom-value"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "vpc_networks_fallback_prefix_length",
+      "value": 37,
+      "key": "FLOCI_SERVICES_EC2_VPC_NETWORKS_FALLBACK_PREFIX_LENGTH",
+      "expected": "37"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "vpc_networks_reconcile_on_startup",
+      "value": false,
+      "key": "FLOCI_SERVICES_EC2_VPC_NETWORKS_RECONCILE_ON_STARTUP",
+      "expected": "false"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "vpc_networks_driver",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EC2_VPC_NETWORKS_DRIVER",
+      "expected": "custom-value"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "managed_prefix_list_catalog_path",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EC2_MANAGED_PREFIX_LIST_CATALOG_PATH",
+      "expected": "custom-value"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "enforce_vcpu_quotas",
+      "value": true,
+      "key": "FLOCI_SERVICES_EC2_ENFORCE_VCPU_QUOTAS",
+      "expected": "true"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "public_ip_from_service_network",
+      "value": true,
+      "key": "FLOCI_SERVICES_EC2_PUBLIC_IP_FROM_SERVICE_NETWORK",
+      "expected": "true"
+    },
+    {
+      "class": "Ec2Config",
+      "property": "mock_public_address",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EC2_MOCK_PUBLIC_ADDRESS",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcrConfig",
+      "property": "registry_container_name",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ECR_REGISTRY_CONTAINER_NAME",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcrConfig",
+      "property": "tls_enabled",
+      "value": true,
+      "key": "FLOCI_SERVICES_ECR_TLS_ENABLED",
+      "expected": "true"
+    },
+    {
+      "class": "EcrConfig",
+      "property": "uri_style",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ECR_URI_STYLE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcrConfig",
+      "property": "docker_network",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ECR_DOCKER_NETWORK",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcrConfig",
+      "property": "tls_uri",
+      "value": true,
+      "key": "FLOCI_SERVICES_ECR_TLS_URI",
+      "expected": "true"
+    },
+    {
+      "class": "EcrConfig",
+      "property": "prefer_local_images",
+      "value": false,
+      "key": "FLOCI_SERVICES_ECR_PREFER_LOCAL_IMAGES",
+      "expected": "false"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "docker_network",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ECS_DOCKER_NETWORK",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "default_memory_mb",
+      "value": 37,
+      "key": "FLOCI_SERVICES_ECS_DEFAULT_MEMORY_MB",
+      "expected": "37"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "default_cpu_units",
+      "value": 37,
+      "key": "FLOCI_SERVICES_ECS_DEFAULT_CPU_UNITS",
+      "expected": "37"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "publish_awsvpc_ports_to_host",
+      "value": true,
+      "key": "FLOCI_SERVICES_ECS_PUBLISH_AWSVPC_PORTS_TO_HOST",
+      "expected": "true"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "host_volume_roots",
+      "value": [
+        "one",
+        "two"
+      ],
+      "key": "FLOCI_SERVICES_ECS_HOST_VOLUME_ROOTS",
+      "expected": "one,two"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "allow_unsafe_host_volumes",
+      "value": true,
+      "key": "FLOCI_SERVICES_ECS_ALLOW_UNSAFE_HOST_VOLUMES",
+      "expected": "true"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "reconcile_containers_on_startup",
+      "value": false,
+      "key": "FLOCI_SERVICES_ECS_RECONCILE_CONTAINERS_ON_STARTUP",
+      "expected": "false"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "image_pull_behavior",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ECS_IMAGE_PULL_BEHAVIOR",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "task_role_credentials_enabled",
+      "value": true,
+      "key": "FLOCI_SERVICES_ECS_TASK_ROLE_CREDENTIALS_ENABLED",
+      "expected": "true"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "task_role_credentials_ttl_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_ECS_TASK_ROLE_CREDENTIALS_TTL_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "task_role_credentials_port",
+      "value": 37,
+      "key": "FLOCI_SERVICES_ECS_TASK_ROLE_CREDENTIALS_PORT",
+      "expected": "37"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "task_role_credentials_proxy_image",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ECS_TASK_ROLE_CREDENTIALS_PROXY_IMAGE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "dynamic_awsvpc_host_ports",
+      "value": true,
+      "key": "FLOCI_SERVICES_ECS_DYNAMIC_AWSVPC_HOST_PORTS",
+      "expected": "true"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "host_port_bind_address",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ECS_HOST_PORT_BIND_ADDRESS",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EcsConfig",
+      "property": "allow_privileged_containers",
+      "value": true,
+      "key": "FLOCI_SERVICES_ECS_ALLOW_PRIVILEGED_CONTAINERS",
+      "expected": "true"
+    },
+    {
+      "class": "EksConfig",
+      "property": "docker_network",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EKS_DOCKER_NETWORK",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EksConfig",
+      "property": "endpoint_mode",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EKS_ENDPOINT_MODE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EksConfig",
+      "property": "iam_auth_webhook",
+      "value": false,
+      "key": "FLOCI_SERVICES_EKS_IAM_AUTH_WEBHOOK",
+      "expected": "false"
+    },
+    {
+      "class": "EksConfig",
+      "property": "ecr_registry_mirror",
+      "value": false,
+      "key": "FLOCI_SERVICES_EKS_ECR_REGISTRY_MIRROR",
+      "expected": "false"
+    },
+    {
+      "class": "EksConfig",
+      "property": "disable_cni",
+      "value": true,
+      "key": "FLOCI_SERVICES_EKS_DISABLE_CNI",
+      "expected": "true"
+    },
+    {
+      "class": "EksConfig",
+      "property": "default_storage_class",
+      "value": true,
+      "key": "FLOCI_SERVICES_EKS_DEFAULT_STORAGE_CLASS",
+      "expected": "true"
+    },
+    {
+      "class": "EksConfig",
+      "property": "max_memory_mib",
+      "value": 37,
+      "key": "FLOCI_SERVICES_EKS_MAX_MEMORY_MIB",
+      "expected": "37"
+    },
+    {
+      "class": "EksConfig",
+      "property": "max_vcpus",
+      "value": 37,
+      "key": "FLOCI_SERVICES_EKS_MAX_VCPUS",
+      "expected": "37"
+    },
+    {
+      "class": "EksConfig",
+      "property": "image_template",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EKS_IMAGE_TEMPLATE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EksConfig",
+      "property": "imds",
+      "value": true,
+      "key": "FLOCI_SERVICES_EKS_IMDS",
+      "expected": "true"
+    },
+    {
+      "class": "EksConfig",
+      "property": "imds_pod_network",
+      "value": true,
+      "key": "FLOCI_SERVICES_EKS_IMDS_POD_NETWORK",
+      "expected": "true"
+    },
+    {
+      "class": "EksConfig",
+      "property": "irsa_signing_key",
+      "value": false,
+      "key": "FLOCI_SERVICES_EKS_IRSA_SIGNING_KEY",
+      "expected": "false"
+    },
+    {
+      "class": "EksConfig",
+      "property": "pod_identity_webhook",
+      "value": false,
+      "key": "FLOCI_SERVICES_EKS_POD_IDENTITY_WEBHOOK",
+      "expected": "false"
+    },
+    {
+      "class": "EksConfig",
+      "property": "embedded_dns",
+      "value": false,
+      "key": "FLOCI_SERVICES_EKS_EMBEDDED_DNS",
+      "expected": "false"
+    },
+    {
+      "class": "EksConfig",
+      "property": "vpc_route_programming",
+      "value": false,
+      "key": "FLOCI_SERVICES_EKS_VPC_ROUTE_PROGRAMMING",
+      "expected": "false"
+    },
+    {
+      "class": "EksConfig",
+      "property": "node_instance_type",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EKS_NODE_INSTANCE_TYPE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "EksConfig",
+      "property": "endpoint_host",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_EKS_ENDPOINT_HOST",
+      "expected": "custom-value"
+    },
+    {
+      "class": "ElastiCacheConfig",
+      "property": "default_memcached_image",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ELASTICACHE_DEFAULT_MEMCACHED_IMAGE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "ElastiCacheConfig",
+      "property": "docker_network",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ELASTICACHE_DOCKER_NETWORK",
+      "expected": "custom-value"
+    },
+    {
+      "class": "ElastiCacheConfig",
+      "property": "cluster_announce_hostname",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_ELASTICACHE_CLUSTER_ANNOUNCE_HOSTNAME",
+      "expected": "custom-value"
+    },
+    {
+      "class": "ElbV2Config",
+      "property": "backend_keep_alive",
+      "value": false,
+      "key": "FLOCI_SERVICES_ELBV2_BACKEND_KEEP_ALIVE",
+      "expected": "false"
+    },
+    {
+      "class": "ElbV2Config",
+      "property": "backend_keep_alive_timeout_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_ELBV2_BACKEND_KEEP_ALIVE_TIMEOUT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "FirehoseConfig",
+      "property": "tick_interval_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_FIREHOSE_TICK_INTERVAL_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "FirehoseConfig",
+      "property": "flush_record_count",
+      "value": 37,
+      "key": "FLOCI_SERVICES_FIREHOSE_FLUSH_RECORD_COUNT",
+      "expected": "37"
+    },
+    {
+      "class": "FirehoseConfig",
+      "property": "staging_bucket",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_FIREHOSE_STAGING_BUCKET",
+      "expected": "custom-value"
+    },
+    {
+      "class": "GlueConfig",
+      "property": "job_run_duration_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_GLUE_JOB_RUN_DURATION_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "GlueConfig",
+      "property": "crawler_run_duration_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_GLUE_CRAWLER_RUN_DURATION_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "IamConfig",
+      "property": "seed_deployer_principal",
+      "value": true,
+      "key": "FLOCI_SERVICES_IAM_SEED_DEPLOYER_PRINCIPAL",
+      "expected": "true"
+    },
+    {
+      "class": "IamConfig",
+      "property": "account_alias",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_IAM_ACCOUNT_ALIAS",
+      "expected": "custom-value"
+    },
+    {
+      "class": "KinesisConfig",
+      "property": "list_shards_next_token_ttl_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_KINESIS_LIST_SHARDS_NEXT_TOKEN_TTL_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "KinesisConfig",
+      "property": "creating_delay_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_KINESIS_CREATING_DELAY_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "KinesisConfig",
+      "property": "updating_delay_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_KINESIS_UPDATING_DELAY_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "durable_sweep_enabled",
+      "value": false,
+      "key": "FLOCI_SERVICES_LAMBDA_DURABLE_SWEEP_ENABLED",
+      "expected": "false"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "durable_sweep_interval_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_DURABLE_SWEEP_INTERVAL_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "poll_interval_ms",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_POLL_INTERVAL_MS",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "container_idle_timeout_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_CONTAINER_IDLE_TIMEOUT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "region_concurrency_limit",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_REGION_CONCURRENCY_LIMIT",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "unreserved_concurrency_min",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_UNRESERVED_CONCURRENCY_MIN",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "aws_config_path",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_LAMBDA_AWS_CONFIG_PATH",
+      "expected": "custom-value"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "extra_hosts",
+      "value": [
+        "one",
+        "two"
+      ],
+      "key": "FLOCI_SERVICES_LAMBDA_EXTRA_HOSTS",
+      "expected": "one,two"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "ecr_base_uri",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_LAMBDA_ECR_BASE_URI",
+      "expected": "custom-value"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "container_name_prefix",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_LAMBDA_CONTAINER_NAME_PREFIX",
+      "expected": "custom-value"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "code_volume_populate_concurrency",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_CODE_VOLUME_POPULATE_CONCURRENCY",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "zip_max_entries",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_ZIP_MAX_ENTRIES",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "async_retry_delay_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_ASYNC_RETRY_DELAY_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "honour_architectures",
+      "value": true,
+      "key": "FLOCI_SERVICES_LAMBDA_HONOUR_ARCHITECTURES",
+      "expected": "true"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "warm_pool_max_per_function",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_WARM_POOL_MAX_PER_FUNCTION",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "warm_pool_max_total",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_WARM_POOL_MAX_TOTAL",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "docker_flags",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_LAMBDA_DOCKER_FLAGS",
+      "expected": "custom-value"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "accept_external_layer_arns",
+      "value": true,
+      "key": "FLOCI_SERVICES_LAMBDA_ACCEPT_EXTERNAL_LAYER_ARNS",
+      "expected": "true"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "reconcile_containers_on_startup",
+      "value": false,
+      "key": "FLOCI_SERVICES_LAMBDA_RECONCILE_CONTAINERS_ON_STARTUP",
+      "expected": "false"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "init_timeout_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_INIT_TIMEOUT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "LambdaConfig",
+      "property": "container_drain_timeout_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_LAMBDA_CONTAINER_DRAIN_TIMEOUT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "MskConfig",
+      "property": "kafka_host_port_base",
+      "value": 37,
+      "key": "FLOCI_SERVICES_MSK_KAFKA_HOST_PORT_BASE",
+      "expected": "37"
+    },
+    {
+      "class": "MskConfig",
+      "property": "bootstrap_hostname",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_MSK_BOOTSTRAP_HOSTNAME",
+      "expected": "custom-value"
+    },
+    {
+      "class": "MskConfig",
+      "property": "scram_reconciliation_interval_ms",
+      "value": 37,
+      "key": "FLOCI_SERVICES_MSK_SCRAM_RECONCILIATION_INTERVAL_MS",
+      "expected": "37"
+    },
+    {
+      "class": "OpenSearchConfig",
+      "property": "data_volume",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_OPENSEARCH_DATA_VOLUME",
+      "expected": "custom-value"
+    },
+    {
+      "class": "OpenSearchConfig",
+      "property": "docker_network",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_OPENSEARCH_DOCKER_NETWORK",
+      "expected": "custom-value"
+    },
+    {
+      "class": "PipesConfig",
+      "property": "kafka_rest_bridge_default_image",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_PIPES_KAFKA_REST_BRIDGE_DEFAULT_IMAGE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "PipesConfig",
+      "property": "kafka_rest_bridge_host_port_base",
+      "value": 37,
+      "key": "FLOCI_SERVICES_PIPES_KAFKA_REST_BRIDGE_HOST_PORT_BASE",
+      "expected": "37"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "mock",
+      "value": true,
+      "key": "FLOCI_SERVICES_RDS_MOCK",
+      "expected": "true"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "docker_network",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_RDS_DOCKER_NETWORK",
+      "expected": "custom-value"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "default_sql_server_image",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_RDS_DEFAULT_SQL_SERVER_IMAGE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "iam_token_endpoint_binding",
+      "value": false,
+      "key": "FLOCI_SERVICES_RDS_IAM_TOKEN_ENDPOINT_BINDING",
+      "expected": "false"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "proxy_handshake_timeout_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_RDS_PROXY_HANDSHAKE_TIMEOUT_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "proxy_backend_connect_timeout_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_RDS_PROXY_BACKEND_CONNECT_TIMEOUT_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "proxy_max_connections",
+      "value": 37,
+      "key": "FLOCI_SERVICES_RDS_PROXY_MAX_CONNECTIONS",
+      "expected": "37"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "aurora_auto_pause_enabled",
+      "value": false,
+      "key": "FLOCI_SERVICES_RDS_AURORA_AUTO_PAUSE_ENABLED",
+      "expected": "false"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "aurora_resume_delay_millis",
+      "value": 37,
+      "key": "FLOCI_SERVICES_RDS_AURORA_RESUME_DELAY_MILLIS",
+      "expected": "37"
+    },
+    {
+      "class": "RdsConfig",
+      "property": "export_staging_bucket",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_RDS_EXPORT_STAGING_BUCKET",
+      "expected": "custom-value"
+    },
+    {
+      "class": "S3Config",
+      "property": "enforce_auth",
+      "value": true,
+      "key": "FLOCI_SERVICES_S3_ENFORCE_AUTH",
+      "expected": "true"
+    },
+    {
+      "class": "S3Config",
+      "property": "global_bucket_namespace",
+      "value": true,
+      "key": "FLOCI_SERVICES_S3_GLOBAL_BUCKET_NAMESPACE",
+      "expected": "true"
+    },
+    {
+      "class": "S3Config",
+      "property": "lifecycle_sweep_enabled",
+      "value": false,
+      "key": "FLOCI_SERVICES_S3_LIFECYCLE_SWEEP_ENABLED",
+      "expected": "false"
+    },
+    {
+      "class": "S3Config",
+      "property": "lifecycle_sweep_interval_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_S3_LIFECYCLE_SWEEP_INTERVAL_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "S3Config",
+      "property": "restore_completion_delay_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_S3_RESTORE_COMPLETION_DELAY_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "SchedulerConfig",
+      "property": "invocation_enabled",
+      "value": false,
+      "key": "FLOCI_SERVICES_SCHEDULER_INVOCATION_ENABLED",
+      "expected": "false"
+    },
+    {
+      "class": "SchedulerConfig",
+      "property": "tick_interval_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_SCHEDULER_TICK_INTERVAL_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "SesConfig",
+      "property": "smtp_host",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_SES_SMTP_HOST",
+      "expected": "custom-value"
+    },
+    {
+      "class": "SesConfig",
+      "property": "smtp_port",
+      "value": 37,
+      "key": "FLOCI_SERVICES_SES_SMTP_PORT",
+      "expected": "37"
+    },
+    {
+      "class": "SesConfig",
+      "property": "smtp_user",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_SES_SMTP_USER",
+      "expected": "custom-value"
+    },
+    {
+      "class": "SesConfig",
+      "property": "smtp_pass",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_SES_SMTP_PASS",
+      "expected": "custom-value"
+    },
+    {
+      "class": "SesConfig",
+      "property": "smtp_starttls",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_SES_SMTP_STARTTLS",
+      "expected": "custom-value"
+    },
+    {
+      "class": "SqsConfig",
+      "property": "clear_fifo_deduplication_cache_on_purge",
+      "value": false,
+      "key": "FLOCI_SERVICES_SQS_CLEAR_FIFO_DEDUPLICATION_CACHE_ON_PURGE",
+      "expected": "false"
+    },
+    {
+      "class": "SqsConfig",
+      "property": "receipt_handle_secret",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_SQS_RECEIPT_HANDLE_SECRET",
+      "expected": "custom-value"
+    },
+    {
+      "class": "SqsConfig",
+      "property": "cloudwatch_metrics_enabled",
+      "value": false,
+      "key": "FLOCI_SERVICES_SQS_CLOUDWATCH_METRICS_ENABLED",
+      "expected": "false"
+    },
+    {
+      "class": "StepFunctionsConfig",
+      "property": "allow_plaintext_http",
+      "value": false,
+      "key": "FLOCI_SERVICES_STEPFUNCTIONS_ALLOW_PLAINTEXT_HTTP",
+      "expected": "false"
+    },
+    {
+      "class": "StepFunctionsConfig",
+      "property": "mock_config_file",
+      "value": "custom-value",
+      "key": "FLOCI_SERVICES_STEPFUNCTIONS_MOCK_CONFIG_FILE",
+      "expected": "custom-value"
+    },
+    {
+      "class": "StepFunctionsConfig",
+      "property": "max_wait_seconds",
+      "value": 37,
+      "key": "FLOCI_SERVICES_STEPFUNCTIONS_MAX_WAIT_SECONDS",
+      "expected": "37"
+    },
+    {
+      "class": "Route53Config",
+      "property": "vpc_association_control_plane_delay_ms",
+      "value": 37,
+      "key": "FLOCI_SERVICES_ROUTE53_VPC_ASSOCIATION_CONTROL_PLANE_DELAY_MS",
+      "expected": "37"
+    }
+  ],
+  "legacy_constructor_fields": {
+    "AcmConfig": [
+      "enabled",
+      "validation_wait_seconds"
+    ],
+    "ApiGatewayConfig": [
+      "enabled"
+    ],
+    "ApiGatewayV2Config": [
+      "enabled"
+    ],
+    "AppConfigConfig": [
+      "enabled"
+    ],
+    "AppConfigDataConfig": [
+      "enabled"
+    ],
+    "AthenaConfig": [
+      "enabled",
+      "mock",
+      "default_image"
+    ],
+    "BedrockRuntimeConfig": [
+      "enabled"
+    ],
+    "CloudFormationConfig": [
+      "enabled"
+    ],
+    "CloudWatchLogsConfig": [
+      "enabled",
+      "max_events_per_query"
+    ],
+    "CloudWatchMetricsConfig": [
+      "enabled"
+    ],
+    "CodeBuildConfig": [
+      "enabled"
+    ],
+    "CodeDeployConfig": [
+      "enabled"
+    ],
+    "CognitoConfig": [
+      "enabled"
+    ],
+    "DynamoDbConfig": [
+      "enabled"
+    ],
+    "Ec2Config": [
+      "enabled",
+      "mock",
+      "imds_port"
+    ],
+    "EcrConfig": [
+      "enabled",
+      "registry_image",
+      "registry_base_port",
+      "registry_port_count"
+    ],
+    "EcsConfig": [
+      "enabled",
+      "mock"
+    ],
+    "EksConfig": [
+      "enabled",
+      "mock",
+      "provider",
+      "default_image",
+      "api_server_base_port",
+      "api_server_port_count"
+    ],
+    "ElastiCacheConfig": [
+      "enabled",
+      "default_image",
+      "proxy_base_port",
+      "proxy_port_count"
+    ],
+    "ElbV2Config": [
+      "enabled",
+      "mock"
+    ],
+    "EventBridgeConfig": [
+      "enabled"
+    ],
+    "FirehoseConfig": [
+      "enabled"
+    ],
+    "GlueConfig": [
+      "enabled"
+    ],
+    "IamConfig": [
+      "enabled",
+      "enforcement_enabled"
+    ],
+    "KinesisConfig": [
+      "enabled"
+    ],
+    "KmsConfig": [
+      "enabled"
+    ],
+    "LambdaConfig": [
+      "enabled",
+      "default_memory_mb",
+      "default_timeout_seconds",
+      "ephemeral",
+      "hot_reload_enabled",
+      "runtime_api_base_port",
+      "runtime_api_port_count",
+      "expose_runtime_ports",
+      "docker_network"
+    ],
+    "MskConfig": [
+      "enabled",
+      "mock",
+      "default_image"
+    ],
+    "OpenSearchConfig": [
+      "enabled",
+      "mock",
+      "default_image",
+      "proxy_base_port",
+      "proxy_port_count"
+    ],
+    "PipesConfig": [
+      "enabled"
+    ],
+    "RdsConfig": [
+      "enabled",
+      "proxy_base_port",
+      "proxy_port_count",
+      "default_postgres_image",
+      "default_mysql_image",
+      "default_mariadb_image",
+      "endpoint_host"
+    ],
+    "ResourceGroupsTaggingConfig": [
+      "enabled"
+    ],
+    "S3Config": [
+      "enabled",
+      "default_presign_expiry_seconds"
+    ],
+    "SchedulerConfig": [
+      "enabled"
+    ],
+    "SecretsManagerConfig": [
+      "enabled",
+      "default_recovery_window_days"
+    ],
+    "SesConfig": [
+      "enabled"
+    ],
+    "SnsConfig": [
+      "enabled"
+    ],
+    "SqsConfig": [
+      "enabled",
+      "default_visibility_timeout",
+      "max_message_size"
+    ],
+    "SsmConfig": [
+      "enabled",
+      "max_parameter_history"
+    ],
+    "StepFunctionsConfig": [
+      "enabled"
+    ],
+    "BackupConfig": [
+      "enabled",
+      "job_completion_delay_seconds"
+    ],
+    "Route53Config": [
+      "enabled",
+      "default_nameserver_1",
+      "default_nameserver_2",
+      "default_nameserver_3",
+      "default_nameserver_4"
+    ],
+    "TextractConfig": [
+      "enabled"
+    ],
+    "TransferFamilyConfig": [
+      "enabled"
+    ]
+  }
+}
