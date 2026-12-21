@@ -2601,7 +2601,7 @@ wheels = [
 
 [[package]]
 name = "oci"
-version = "2.194.0"
+version = "2.195.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp", version = "3.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
@@ -2620,9 +2620,9 @@ dependencies = [
     { name = "urllib3", version = "1.26.20", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "urllib3", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f3/07/55052be2aa8d5a7349ef816c9f4910838bc9c4609e7bcf3a35635fd94c89/oci-2.194.0.tar.gz", hash = "sha256:309787eb324c24a5ddc35d67e29f116c7b66a7bc91bb6faac94682793e1c5016", size = 17542450, upload-time = "2026-12-08T07:33:11.238Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/61/57372b0753924e2000f520982e1ac5fed7169dec28f3582b3f857904d89c/oci-2.195.0.tar.gz", hash = "sha256:1e98cbf8af7ee0025ca9335bfb3e2303500928f22935327764d5337edd72079f", size = 17598035, upload-time = "2026-12-15T07:52:31.906Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f5/2e/50c6458ea30995ae11bb5997b79626ca11cae4704fbb3768b108fc4d829f/oci-2.194.0-py3-none-any.whl", hash = "sha256:a598016aaf368689304927daac1c79e2f41ecfa62c92a91cd6d70d017c0f2af4", size = 37972062, upload-time = "2026-12-08T07:33:04.683Z" },
+    { url = "https://files.pythonhosted.org/packages/44/e0/944b074b47ce16731c79ef437a36c42ff27640cdacee71828026bbe9fdcc/oci-2.195.0-py3-none-any.whl", hash = "sha256:791e8cc7ad6045adf7381c498b4e1ed11ba60f6141a5103385669da3f88f915b", size = 38261597, upload-time = "2026-12-15T07:52:25.416Z" },
 ]
 
 [[package]]
