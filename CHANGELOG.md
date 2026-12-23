@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* expand typed service configuration across clouds ([#60](https://github.com/floci-io/testcontainers-floci-python/issues/60)) ([23f1bd1](https://github.com/floci-io/testcontainers-floci-python/commit/23f1bd15d84ea60eab2b73909b24fe4a227a46e0))
+
+
+### Bug Fixes
+
+* **config:** preserve canonical settings and legacy overrides ([b8825a1](https://github.com/floci-io/testcontainers-floci-python/commit/b8825a1470b0442db15661524054203379935484))
+* **config:** reconcile direct environment alias changes ([7bcf2a2](https://github.com/floci-io/testcontainers-floci-python/commit/7bcf2a2005542c40bb40eb16b2cfa77780a3da82))
+* **core:** reconcile explicit environment and network configuration ([4f38e24](https://github.com/floci-io/testcontainers-floci-python/commit/4f38e24145b42d3c9e006bb8fa650ff954fad37d))
+
 ## [0.5.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.4.0...v0.5.0) (2026-12-18)
 
 
