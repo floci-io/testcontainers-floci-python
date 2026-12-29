@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "reference": {
+    "java_commit": "0f3762b5a9a50d63a68804c0e6d1a5c9a12a1d27",
+    "emulator_commits": {
+      "floci-aws": "a3fe7d9c752d57848657cad88ef3d7f3921b476d",
+      "floci-az": "29d9b19a42b1c4551048d4499c451963b0a052fb",
+      "floci-gcp": "1282dea8662379eef1ec957363cbc5d735dfa2a0",
+      "floci-oci": "af16b7f47650a0a08ca3f33d0d25338346339ea2"
+    },
+    "aws_image": "floci/floci:2.7.0",
+    "pin_note": "emulator_commits are source-audit pins, not image build identities; AWS test image2.7.0 release ref is a1562d0; record actual resolved image_id in SDK evidence."
+  },
+  "cases": {
+    "aws.rds.range-lifecycle": {
+      "tier": "unit",
+      "steps": [
+        "isolate RDS port observations; configure enabled RDS base17000/count3 with port exposure",
+        "apply again",
+        "disable RDS; retain explicit caller TCP port17999"
+      ],
+      "expected": {
+        "configured_env": {
+          "FLOCI_SERVICES_RDS_PROXY_BASE_PORT": "17000",
+          "FLOCI_SERVICES_RDS_PROXY_MAX_PORT": "17002"
+        },
+        "configured_ports": [
+          17000,
+          17001,
+          17002
+        ],
+        "disabled_enabled": "false",
+        "disabled_service_ports": [],
+        "caller_port_preserved": true
+      }
+    },
+    "aws.lambda.scalar-settings": {
+      "tier": "unit",
+      "steps": [
+        "configure enabled Lambda memory512/timeout17",
+        "replace with memory768/timeout19",
+        "disable Lambda"
+      ],
+      "expected": {
+        "configured_env": {
+          "FLOCI_SERVICES_LAMBDA_DEFAULT_MEMORY_MB": "512",
+          "FLOCI_SERVICES_LAMBDA_DEFAULT_TIMEOUT_SECONDS": "17"
+        },
+        "overridden_env": {
+          "FLOCI_SERVICES_LAMBDA_DEFAULT_MEMORY_MB": "768",
+          "FLOCI_SERVICES_LAMBDA_DEFAULT_TIMEOUT_SECONDS": "19"
+        },
+        "disabled_enabled": "false"
+      }
+    },
+    "aws.ec2.inline-catalog": {
+      "tier": "unit",
+      "steps": [
+        "apply inline first content",
+        "repeat same config",
+        "replace with second content",
+        "replace using explicit caller container path and no inline content",
+        "disable service"
+      ],
+      "inputs": {
+        "first": "{\"marker\":\"first\"}",
+        "replacement": "{\"marker\":\"replacement\"}",
+        "caller_path": "/caller/catalog.json",
+        "environment_key": "FLOCI_SERVICES_EC2_IMAGE_CATALOG_PATH"
+      },
+      "expected": {
+        "initial_content": "{\"marker\":\"first\"}",
+        "initial_env_matches_file": true,
+        "repeat_files": 1,
+        "replacement_content": "{\"marker\":\"replacement\"}",
+        "replacement_files": 1,
+        "caller_path": "/caller/catalog.json",
+        "caller_files": 0,
+        "disabled_files": 0
+      }
+    },
+    "aws.stepfunctions.inline-mock": {
+      "tier": "unit",
+      "steps": [
+        "apply inline first content",
+        "repeat same config",
+        "replace with second content",
+        "replace using explicit caller container path and no inline content",
+        "disable service"
+      ],
+      "inputs": {
+        "first": "{\"marker\":\"first\"}",
+        "replacement": "{\"marker\":\"replacement\"}",
+        "caller_path": "/caller/mock.json",
+        "environment_key": "FLOCI_SERVICES_STEPFUNCTIONS_MOCK_CONFIG_FILE"
+      },
+      "expected": {
+        "initial_content": "{\"marker\":\"first\"}",
+        "initial_env_matches_file": true,
+        "repeat_files": 1,
+        "replacement_content": "{\"marker\":\"replacement\"}",
+        "replacement_files": 1,
+        "caller_path": "/caller/mock.json",
+        "caller_files": 0,
+        "disabled_files": 0
+      }
+    },
+    "aws.rds.sql-lifecycle": {
+      "tier": "sdk",
+      "steps": [
+        "CreateDBInstance",
+        "DescribeDBInstances available",
+        "SQL INSERT/read sentinel through returned endpoint",
+        "DeleteDBInstance",
+        "stop and inspect namespace cleanup"
+      ],
+      "expected": {
+        "query_value": "behavioral-rds",
+        "created": true,
+        "deleted": true,
+        "siblings_after_stop": 0,
+        "advertised_endpoint_host_matches": true
+      }
+    }
+  },
+  "required": {
+    "go": [
+      "aws.rds.range-lifecycle",
+      "aws.lambda.scalar-settings",
+      "aws.ec2.inline-catalog",
+      "aws.stepfunctions.inline-mock"
+    ],
+    "node": [
+      "aws.rds.range-lifecycle",
+      "aws.lambda.scalar-settings",
+      "aws.ec2.inline-catalog",
+      "aws.stepfunctions.inline-mock"
+    ],
+    "python": [
+      "aws.rds.range-lifecycle",
+      "aws.lambda.scalar-settings",
+      "aws.ec2.inline-catalog",
+      "aws.stepfunctions.inline-mock"
+    ],
+    "dotnet": [
+      "aws.rds.range-lifecycle",
+      "aws.lambda.scalar-settings",
+      "aws.ec2.inline-catalog",
+      "aws.stepfunctions.inline-mock"
+    ]
+  },
+  "divergences": [
+    {
+      "language": "go",
+      "property": "aws.ec2.default-capacity",
+      "behavior": "AppPortsCount and MaxPublishedPortsPerInstance omitted; emulator owns defaults",
+      "java": "count10/limit2",
+      "reason": "retain emulator capacity and avoid publishing full default range"
+    }
+  ],
+  "evidence_tiers": [
+    "static",
+    "public_api_compile",
+    "unit",
+    "runtime",
+    "sdk"
+  ]
+}

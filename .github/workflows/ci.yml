@@ -16,6 +16,7 @@ jobs:
         run: |
           python3 scripts/check-config-contract.py --self-test
           python3 scripts/check-service-parity.py --self-test
+          python3 scripts/check-service-behavior.py self-test
 
   lint:
     name: Lint & type-check
@@ -58,7 +59,21 @@ jobs:
         run: uv sync --locked --extra dev
 
       - name: Run unit tests (no Docker required)
-        run: uv run pytest -m "not integration" -v
+        run: >-
+          uv run python scripts/check-service-behavior.py run
+          --language python --results .behavior-results/unit.json
+          --native .behavior-results/unit.xml --format pytest
+          --execute uv run pytest -m "not integration" -v
+          --junitxml=.behavior-results/unit.xml
+
+      - name: Preserve native behavioral evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: behavior-unit-python-${{ matrix.python-version }}
+          path: .behavior-results/
+          include-hidden-files: true
+          if-no-files-found: ignore
 
   test-integration:
     name: Integration tests
@@ -80,4 +95,18 @@ jobs:
         run: grep -v '^\s*\(#\|$\)' .github/docker-images.txt | xargs -n1 docker pull
 
       - name: Run integration tests
-        run: uv run pytest -m integration -v --timeout=120
+        run: >-
+          uv run python scripts/check-service-behavior.py run
+          --language python --tier sdk --require-case aws.rds.sql-lifecycle
+          --results .behavior-results/sdk.json --native .behavior-results/sdk.xml --format pytest
+          --execute uv run pytest -m integration -v --timeout=120
+          --junitxml=.behavior-results/sdk.xml
+
+      - name: Preserve native behavioral evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: behavior-sdk-python
+          path: .behavior-results/
+          include-hidden-files: true
+          if-no-files-found: ignore

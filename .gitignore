@@ -32,3 +32,6 @@ htmlcov/
 .DS_Store
 
 /local/
+
+# Behavioral test observations and native execution reports.
+/.behavior-results/

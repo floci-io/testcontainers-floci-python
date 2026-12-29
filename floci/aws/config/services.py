@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
 
+from floci.core import ConfigFile
+
 if TYPE_CHECKING:
     from floci.aws.container import FlociContainer
 
@@ -312,6 +314,7 @@ class Ec2Config:
     mock_public_address: str | None = None
     app_ports_count: int = 10
     mock_public_addresses: Ec2MockPublicAddresses = Ec2MockPublicAddresses.NONE
+    image_catalog: str | None = None
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_EC2_ENABLED", self.enabled)
@@ -335,8 +338,14 @@ class Ec2Config:
         _env(c, "FLOCI_SERVICES_EC2_AWS_FAITHFUL_PRIVATE_IP", self.aws_faithful_private_ip)
         if self.container_ips_routable is not None:
             _env(c, "FLOCI_SERVICES_EC2_CONTAINER_IPS_ROUTABLE", self.container_ips_routable)
-        if self.image_catalog_file is not None:
-            _env(c, "FLOCI_SERVICES_EC2_IMAGE_CATALOG_PATH", self.image_catalog_file)
+        if self.image_catalog_file is not None or self.image_catalog is not None:
+            _env(
+                c,
+                "FLOCI_SERVICES_EC2_IMAGE_CATALOG_PATH",
+                self.image_catalog_file
+                if self.image_catalog_file is not None
+                else "/tmp/floci-ec2-image-catalog.yaml",
+            )
         _env(
             c,
             "FLOCI_SERVICES_EC2_RECONCILE_CONTAINERS_ON_STARTUP",
@@ -399,6 +408,19 @@ class Ec2Config:
                 )
             )
             c.with_exposed_ports(*range(base, maximum + 1))
+
+    def container_files(self) -> tuple[ConfigFile, ...]:
+        if not self.enabled or self.image_catalog is None:
+            return ()
+        return (
+            ConfigFile(
+                "FLOCI_SERVICES_EC2_IMAGE_CATALOG_PATH",
+                self.image_catalog_file
+                if self.image_catalog_file is not None
+                else "/tmp/floci-ec2-image-catalog.yaml",
+                self.image_catalog,
+            ),
+        )
 
 
 @dataclass
@@ -1344,15 +1366,35 @@ class StepFunctionsConfig:
     allow_plaintext_http: bool = True
     mock_config_file: str | None = None
     max_wait_seconds: int = 30
+    mock_config: str | None = None
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_STEPFUNCTIONS_ENABLED", self.enabled)
         if not self.enabled:
             return
         _env(c, "FLOCI_SERVICES_STEPFUNCTIONS_ALLOW_PLAINTEXT_HTTP", self.allow_plaintext_http)
-        if self.mock_config_file is not None:
-            _env(c, "FLOCI_SERVICES_STEPFUNCTIONS_MOCK_CONFIG_FILE", self.mock_config_file)
+        if self.mock_config_file is not None or self.mock_config is not None:
+            _env(
+                c,
+                "FLOCI_SERVICES_STEPFUNCTIONS_MOCK_CONFIG_FILE",
+                self.mock_config_file
+                if self.mock_config_file is not None
+                else "/tmp/floci-stepfunctions-mock-config.json",
+            )
         _env(c, "FLOCI_SERVICES_STEPFUNCTIONS_MAX_WAIT_SECONDS", self.max_wait_seconds)
+
+    def container_files(self) -> tuple[ConfigFile, ...]:
+        if not self.enabled or self.mock_config is None:
+            return ()
+        return (
+            ConfigFile(
+                "FLOCI_SERVICES_STEPFUNCTIONS_MOCK_CONFIG_FILE",
+                self.mock_config_file
+                if self.mock_config_file is not None
+                else "/tmp/floci-stepfunctions-mock-config.json",
+                self.mock_config,
+            ),
+        )
 
 
 @dataclass
