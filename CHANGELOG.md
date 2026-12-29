@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.6.0...v0.7.0) (2026-12-29)
+
+
+### Features
+
+* **aws:** add inline service files and native behavior contracts ([#67](https://github.com/floci-io/testcontainers-floci-python/issues/67)) ([2d17ad3](https://github.com/floci-io/testcontainers-floci-python/commit/2d17ad39b8ca78a833686e5a972117c9513ccba4))
+
 ## [0.6.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
