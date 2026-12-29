@@ -37,6 +37,19 @@ ROOTS = {
     "python": ("floci", "tests"),
     "dotnet": ("src", "tests"),
 }
+PINS = Path(".github/docker-images.txt")
+
+
+def pinned_aws_image(root):
+    """Return the AWS contract image the repo's tests pin, or None without a pins file."""
+    path = root / PINS
+    if not path.is_file():
+        return None
+    for line in path.read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line.startswith("floci/floci:"):
+            return line
+    return None
 
 
 def digest(value):
@@ -74,6 +87,8 @@ def source_hash(root, language):
     for p in root.iterdir():
         if p.is_file() and not p.is_symlink() and p.suffix in suffixes:
             files.add(p)
+    if (root / PINS).is_file():
+        files.add(root / PINS)
     h = hashlib.sha256()
     for p in sorted(files):
         name = p.relative_to(root).as_posix().encode()
@@ -172,9 +187,15 @@ def verify(
             errors.append(cid + ": observed behavior differs from contract")
         if spec["tier"] in ("runtime", "sdk"):
             runtime = row.get("runtime", {})
-            if runtime.get("image") != contract["reference"]["aws_image"] or not re.fullmatch(
-                r"sha256:[0-9a-f]{64}", str(runtime.get("image_id", ""))
-            ):
+            if runtime.get("image") != contract["reference"]["aws_image"]:
+                errors.append(
+                    cid
+                    + ": tested image "
+                    + str(runtime.get("image"))
+                    + " is not the contract reference "
+                    + contract["reference"]["aws_image"]
+                )
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(runtime.get("image_id", ""))):
                 errors.append(cid + ": missing tested image identity")
     if not selected:
         errors.append("no evidence for selected tier: " + tier)
@@ -263,6 +284,18 @@ class CheckerTests(unittest.TestCase):
             for kind, (text, key, status) in fixtures.items():
                 p.write_text(text)
                 self.assertEqual(native_results(p, kind).get(key), status)
+
+    def test_pinned_aws_image_is_hashed_and_parsed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)
+            self.assertIsNone(pinned_aws_image(p))
+            (p / ".github").mkdir()
+            pins = p / PINS
+            pins.write_text("# pins\nfloci/floci-az:0.18.0\nfloci/floci:2.7.0  # contract\n")
+            self.assertEqual(pinned_aws_image(p), "floci/floci:2.7.0")
+            a = source_hash(p, "go")
+            pins.write_text("floci/floci:2.8.0\n")
+            self.assertNotEqual(a, source_hash(p, "go"))
 
     def test_dirty_source_and_outputs(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -477,6 +510,18 @@ def main():
         return 0
     if not args.results or not args.native or not args.format:
         parser.error("--results, --native, --format required")
+    pinned = pinned_aws_image(args.root)
+    if args.tier in ("runtime", "sdk") and pinned and pinned != contract["reference"]["aws_image"]:
+        print(
+            str(PINS)
+            + " pins "
+            + pinned
+            + " but contract reference.aws_image is "
+            + contract["reference"]["aws_image"]
+            + ": re-verify the behavior contract on the new image and update reference.aws_image",
+            file=sys.stderr,
+        )
+        return 1
     if args.command == "run":
         if args.expected_input_sha256 and args.expected_input_sha256 != inputs:
             print("Explicit expected input hash differs from actual test tree", file=sys.stderr)

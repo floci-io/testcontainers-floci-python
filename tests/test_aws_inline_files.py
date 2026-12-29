@@ -40,6 +40,21 @@ def test_explicit_caller_path_suppresses_inline_copy_in_both_orders(
 
 
 @pytest.mark.parametrize("config_type,content_field,path_field,key", CASES)
+def test_raw_caller_path_after_disable_is_not_overwritten_on_reenable(
+    config_type: Any, content_field: str, path_field: str, key: str
+) -> None:
+    container = FlociContainer().disable_all_services()
+    container.with_service_config(config_type(**{content_field: "generated"}))
+    generated_path = container.env[key]
+    container.with_service_config(config_type(enabled=False))
+    assert key not in container.env
+    container.env[key] = generated_path
+    container.with_service_config(config_type(**{content_field: "inline again"}))
+    assert container.env[key] == generated_path
+    assert container._active_config_files() == []
+
+
+@pytest.mark.parametrize("config_type,content_field,path_field,key", CASES)
 def test_equal_caller_path_is_owned_and_clearing_it_restores_inline_copy(
     config_type: Any, content_field: str, path_field: str, key: str
 ) -> None:

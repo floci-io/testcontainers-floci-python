@@ -93,6 +93,9 @@ def test_stop_removes_sibling_containers() -> None:
 
 
 @pytest.mark.integration
+# Startup, up to 120 s of provisioning, SQL, up to 30 s of deletion and cleanup exceed the
+# suite-wide --timeout=120, so this test gets its own budget.
+@pytest.mark.timeout(300)
 def test_rds_endpoint_is_reachable_from_the_host() -> None:
     import pg8000.dbapi
     from botocore.exceptions import ClientError

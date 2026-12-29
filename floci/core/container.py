@@ -642,6 +642,9 @@ class FlociBaseContainer(DockerContainer):
                 self.env[key] = defaults[key]
             else:
                 del self.env[key]
+            # A path this config no longer writes is no longer generated: a later raw
+            # assignment of the same value belongs to the caller.
+            self._written_file_paths.pop(key, None)
         self._config_env[type(config)] = written
         file_provider = getattr(config, "container_files", None)
         self._config_files[type(config)] = list(file_provider()) if file_provider else []
@@ -789,6 +792,7 @@ class FlociBaseContainer(DockerContainer):
             value = self.env.get(key)
             if value is None:
                 self._explicit_file_paths.pop(key, None)
+                self._written_file_paths.pop(key, None)
             elif value != self._written_file_paths.get(key):
                 self._explicit_file_paths[key] = value
 
