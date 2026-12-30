@@ -35,6 +35,24 @@ class Ec2MockPublicAddresses(str, Enum):
     FIXED = "fixed"
 
 
+class DsqlBackend(str, Enum):
+    """Where Aurora DSQL cluster databases live."""
+
+    DOCKER = "docker"
+    """A PostgreSQL container per cluster (needs the Docker socket)."""
+    EXTERNAL = "external"
+    """One PostgreSQL server that already runs, see ``DsqlConfig.external_host``."""
+
+
+class ElbV2AlbZoneRule(str, Enum):
+    """How many Availability Zones an Application Load Balancer must span."""
+
+    AWS = "aws"
+    """As on AWS: two distinct ordinary Availability Zones in every region."""
+    ALLOW_SINGLE_ZONE = "allow-single-zone"
+    """One Availability Zone is enough."""
+
+
 @dataclass
 class AcmConfig:
     enabled: bool = True
@@ -191,8 +209,17 @@ class CloudWatchLogsConfig:
 class CloudWatchMetricsConfig:
     enabled: bool = True
 
+    max_stored_datapoints: int = 100000
+    """Datapoints kept per account in each namespace a service publishes by itself (such as
+    ``AWS/SQS``), oldest dropped first; ``0`` or less keeps them all."""
+
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_CLOUDWATCHMETRICS_ENABLED", self.enabled)
+        if not self.enabled:
+            return
+        _env(
+            c, "FLOCI_SERVICES_CLOUDWATCHMETRICS_MAX_STORED_DATAPOINTS", self.max_stored_datapoints
+        )
 
 
 @dataclass
@@ -247,6 +274,14 @@ class DynamoDbConfig:
     local_connect_timeout_seconds: int = 2
     local_request_timeout_seconds: int = 10
     latest_restorable_lag_seconds: int = 300
+    stream_shard_count: int = 1
+    stream_shard_rollover_seconds: int = 0
+    """Seconds a stream shard stays open before a child shard takes its keys; ``0`` keeps it."""
+    stream_iterator_expiry_enabled: bool = False
+    stream_retention_enabled: bool = False
+    stream_max_records: int = 1000
+    transaction_conflicts_enabled: bool = False
+    randomize_attribute_order: bool = True
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_DYNAMODB_ENABLED", self.enabled)
@@ -280,6 +315,25 @@ class DynamoDbConfig:
             "FLOCI_SERVICES_DYNAMODB_LATEST_RESTORABLE_LAG_SECONDS",
             self.latest_restorable_lag_seconds,
         )
+        _env(c, "FLOCI_SERVICES_DYNAMODB_STREAM_SHARD_COUNT", self.stream_shard_count)
+        _env(
+            c,
+            "FLOCI_SERVICES_DYNAMODB_STREAM_SHARD_ROLLOVER_SECONDS",
+            self.stream_shard_rollover_seconds,
+        )
+        _env(
+            c,
+            "FLOCI_SERVICES_DYNAMODB_STREAM_ITERATOR_EXPIRY_ENABLED",
+            self.stream_iterator_expiry_enabled,
+        )
+        _env(c, "FLOCI_SERVICES_DYNAMODB_STREAM_RETENTION_ENABLED", self.stream_retention_enabled)
+        _env(c, "FLOCI_SERVICES_DYNAMODB_STREAM_MAX_RECORDS", self.stream_max_records)
+        _env(
+            c,
+            "FLOCI_SERVICES_DYNAMODB_TRANSACTION_CONFLICTS_ENABLED",
+            self.transaction_conflicts_enabled,
+        )
+        _env(c, "FLOCI_SERVICES_DYNAMODB_RANDOMIZE_ATTRIBUTE_ORDER", self.randomize_attribute_order)
 
 
 @dataclass
@@ -437,6 +491,8 @@ class EcrConfig:
     tls_uri: bool = False
     prefer_local_images: bool = True
     registry_ports_count: int | None = None
+    lifecycle_sweep_enabled: bool = True
+    lifecycle_sweep_interval_seconds: int = 60
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_ECR_ENABLED", self.enabled)
@@ -451,6 +507,12 @@ class EcrConfig:
             _env(c, "FLOCI_SERVICES_ECR_DOCKER_NETWORK", self.docker_network)
         _env(c, "FLOCI_SERVICES_ECR_TLS_URI", self.tls_uri)
         _env(c, "FLOCI_SERVICES_ECR_PREFER_LOCAL_IMAGES", self.prefer_local_images)
+        _env(c, "FLOCI_SERVICES_ECR_LIFECYCLE_SWEEP_ENABLED", self.lifecycle_sweep_enabled)
+        _env(
+            c,
+            "FLOCI_SERVICES_ECR_LIFECYCLE_SWEEP_INTERVAL_SECONDS",
+            self.lifecycle_sweep_interval_seconds,
+        )
         _env(
             c,
             "FLOCI_SERVICES_ECR_REGISTRY_MAX_PORT",
@@ -504,6 +566,7 @@ class EcsConfig:
     dynamic_awsvpc_host_ports: bool = False
     host_port_bind_address: str = "127.0.0.1"
     allow_privileged_containers: bool = False
+    shared_task_network: bool = False
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_ECS_ENABLED", self.enabled)
@@ -545,6 +608,7 @@ class EcsConfig:
         _env(c, "FLOCI_SERVICES_ECS_DYNAMIC_AWSVPC_HOST_PORTS", self.dynamic_awsvpc_host_ports)
         _env(c, "FLOCI_SERVICES_ECS_HOST_PORT_BIND_ADDRESS", self.host_port_bind_address)
         _env(c, "FLOCI_SERVICES_ECS_ALLOW_PRIVILEGED_CONTAINERS", self.allow_privileged_containers)
+        _env(c, "FLOCI_SERVICES_ECS_SHARED_TASK_NETWORK", self.shared_task_network)
 
 
 @dataclass
@@ -574,6 +638,10 @@ class EksConfig:
     node_instance_type: str | None = None
     endpoint_host: str | None = None
     api_server_ports_count: int | None = None
+    block_storage_provisioner_image: str = "rancher/local-path-provisioner:v0.0.35"
+    block_storage_helper_image: str = "rancher/mirrored-library-busybox:1.37.0"
+    vpc_pod_network: bool = False
+    vpc_pod_prefixes: int = 2
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_EKS_ENABLED", self.enabled)
@@ -604,6 +672,14 @@ class EksConfig:
             _env(c, "FLOCI_SERVICES_EKS_NODE_INSTANCE_TYPE", self.node_instance_type)
         if self.endpoint_host is not None:
             _env(c, "FLOCI_SERVICES_EKS_ENDPOINT_HOST", self.endpoint_host)
+        _env(
+            c,
+            "FLOCI_SERVICES_EKS_BLOCK_STORAGE_PROVISIONER_IMAGE",
+            self.block_storage_provisioner_image,
+        )
+        _env(c, "FLOCI_SERVICES_EKS_BLOCK_STORAGE_HELPER_IMAGE", self.block_storage_helper_image)
+        _env(c, "FLOCI_SERVICES_EKS_VPC_POD_NETWORK", self.vpc_pod_network)
+        _env(c, "FLOCI_SERVICES_EKS_VPC_POD_PREFIXES", self.vpc_pod_prefixes)
         _env(
             c,
             "FLOCI_SERVICES_EKS_API_SERVER_MAX_PORT",
@@ -650,6 +726,8 @@ class ElastiCacheConfig:
     docker_network: str | None = None
     cluster_announce_hostname: str | None = None
     proxy_ports_count: int | None = None
+    shell_less_backend: bool = False
+    shell_less_backend_dbfilename: str = "dump.rdb"
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_ELASTICACHE_ENABLED", self.enabled)
@@ -666,6 +744,12 @@ class ElastiCacheConfig:
                 "FLOCI_SERVICES_ELASTICACHE_CLUSTER_ANNOUNCE_HOSTNAME",
                 self.cluster_announce_hostname,
             )
+        _env(c, "FLOCI_SERVICES_ELASTICACHE_SHELL_LESS_BACKEND", self.shell_less_backend)
+        _env(
+            c,
+            "FLOCI_SERVICES_ELASTICACHE_SHELL_LESS_BACKEND_DBFILENAME",
+            self.shell_less_backend_dbfilename,
+        )
         _env(
             c,
             "FLOCI_SERVICES_ELASTICACHE_PROXY_MAX_PORT",
@@ -710,6 +794,7 @@ class ElbV2Config:
     backend_keep_alive_timeout_seconds: int = 60
 
     listener_ports: list[int] | None = None
+    alb_zone_rule: ElbV2AlbZoneRule = ElbV2AlbZoneRule.AWS
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_ELBV2_ENABLED", self.enabled)
@@ -722,6 +807,7 @@ class ElbV2Config:
             "FLOCI_SERVICES_ELBV2_BACKEND_KEEP_ALIVE_TIMEOUT_SECONDS",
             self.backend_keep_alive_timeout_seconds,
         )
+        _env(c, "FLOCI_SERVICES_ELBV2_ALB_ZONE_RULE", self.alb_zone_rule)
 
     def apply_exposed_ports(self, c: FlociContainer) -> None:
         if self.enabled:
@@ -759,6 +845,11 @@ class GlueConfig:
 
     job_run_duration_seconds: int = 0
     crawler_run_duration_seconds: int = 0
+    runner_mode: str = "immediate"
+    """``immediate`` completes job runs by time; ``docker`` runs them in a container of ``image``
+    (and then needs the Docker socket, which the container mounts on its own)."""
+    image: str = "public.ecr.aws/glue/aws-glue-libs:5"
+    docker_network: str | None = None
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_GLUE_ENABLED", self.enabled)
@@ -768,6 +859,10 @@ class GlueConfig:
         _env(
             c, "FLOCI_SERVICES_GLUE_CRAWLER_RUN_DURATION_SECONDS", self.crawler_run_duration_seconds
         )
+        _env(c, "FLOCI_SERVICES_GLUE_RUNNER_MODE", self.runner_mode)
+        _env(c, "FLOCI_SERVICES_GLUE_IMAGE", self.image)
+        if self.docker_network is not None:
+            _env(c, "FLOCI_SERVICES_GLUE_DOCKER_NETWORK", self.docker_network)
 
 
 @dataclass
@@ -777,6 +872,8 @@ class IamConfig:
 
     seed_deployer_principal: bool = False
     account_alias: str | None = None
+    seed_deployer_access_key_id: str = "floci"
+    partner_permission_boundaries_path: str | None = None
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_IAM_ENABLED", self.enabled)
@@ -786,6 +883,13 @@ class IamConfig:
         _env(c, "FLOCI_SERVICES_IAM_SEED_DEPLOYER_PRINCIPAL", self.seed_deployer_principal)
         if self.account_alias is not None:
             _env(c, "FLOCI_SERVICES_IAM_ACCOUNT_ALIAS", self.account_alias)
+        _env(c, "FLOCI_SERVICES_IAM_SEED_DEPLOYER_ACCESS_KEY_ID", self.seed_deployer_access_key_id)
+        if self.partner_permission_boundaries_path is not None:
+            _env(
+                c,
+                "FLOCI_SERVICES_IAM_PARTNER_PERMISSION_BOUNDARIES_PATH",
+                self.partner_permission_boundaries_path,
+            )
 
 
 @dataclass
@@ -1127,6 +1231,8 @@ class RdsConfig:
     aurora_resume_delay_millis: int = 0
     export_staging_bucket: str = "floci-rds-export-staging"
     proxy_ports_count: int | None = None
+    advertise_requested_port: bool = False
+    endpoints_in_vpc: bool = False
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_RDS_ENABLED", self.enabled)
@@ -1155,6 +1261,8 @@ class RdsConfig:
         _env(c, "FLOCI_SERVICES_RDS_AURORA_AUTO_PAUSE_ENABLED", self.aurora_auto_pause_enabled)
         _env(c, "FLOCI_SERVICES_RDS_AURORA_RESUME_DELAY_MILLIS", self.aurora_resume_delay_millis)
         _env(c, "FLOCI_SERVICES_RDS_EXPORT_STAGING_BUCKET", self.export_staging_bucket)
+        _env(c, "FLOCI_SERVICES_RDS_ADVERTISE_REQUESTED_PORT", self.advertise_requested_port)
+        _env(c, "FLOCI_SERVICES_RDS_ENDPOINTS_IN_VPC", self.endpoints_in_vpc)
         _env(
             c,
             "FLOCI_SERVICES_RDS_PROXY_MAX_PORT",
@@ -1214,6 +1322,7 @@ class S3Config:
     lifecycle_sweep_enabled: bool = True
     lifecycle_sweep_interval_seconds: int = 60
     restore_completion_delay_seconds: int = 0
+    region_redirect: bool = True
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_S3_ENABLED", self.enabled)
@@ -1237,6 +1346,7 @@ class S3Config:
             "FLOCI_SERVICES_S3_RESTORE_COMPLETION_DELAY_SECONDS",
             self.restore_completion_delay_seconds,
         )
+        _env(c, "FLOCI_SERVICES_S3_REGION_REDIRECT", self.region_redirect)
 
 
 @dataclass
@@ -1686,12 +1796,15 @@ class EventBridgeV2Config:
 
 @dataclass
 class FisConfig:
-    """Fis service enablement."""
+    """Fis configuration matching the Java reference settings."""
 
     enabled: bool = True
+    inject_api_any_service: bool = False
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_FIS_ENABLED", self.enabled)
+        if self.enabled:
+            _env(c, "FLOCI_SERVICES_FIS_INJECT_API_ANY_SERVICE", self.inject_api_any_service)
 
 
 @dataclass
@@ -2319,6 +2432,17 @@ class DsqlConfig:
     endpoint_suffix: str = "localhost.floci.io"
     image: str = "postgres:16-alpine"
     docker_network: str | None = None
+    backend: DsqlBackend = DsqlBackend.DOCKER
+    """``docker`` runs a PostgreSQL container per cluster; ``external`` uses the server set by
+    ``external_host`` and the other ``external_*`` fields. Only ``docker`` needs the Docker
+    socket."""
+    external_host: str | None = None
+    external_port: int = 5432
+    external_database: str = "postgres"
+    """Maintenance database Floci connects to in order to create and drop cluster databases."""
+    external_username: str = "postgres"
+    """Role Floci connects as; it must be a superuser."""
+    external_password: str | None = None
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_DSQL_ENABLED", self.enabled)
@@ -2329,6 +2453,14 @@ class DsqlConfig:
             _env(c, "FLOCI_SERVICES_DSQL_IMAGE", self.image)
             if self.docker_network is not None:
                 _env(c, "FLOCI_SERVICES_DSQL_DOCKER_NETWORK", self.docker_network)
+            _env(c, "FLOCI_SERVICES_DSQL_BACKEND", self.backend)
+            if self.external_host is not None:
+                _env(c, "FLOCI_SERVICES_DSQL_EXTERNAL_HOST", self.external_host)
+            _env(c, "FLOCI_SERVICES_DSQL_EXTERNAL_PORT", self.external_port)
+            _env(c, "FLOCI_SERVICES_DSQL_EXTERNAL_DATABASE", self.external_database)
+            _env(c, "FLOCI_SERVICES_DSQL_EXTERNAL_USERNAME", self.external_username)
+            if self.external_password is not None:
+                _env(c, "FLOCI_SERVICES_DSQL_EXTERNAL_PASSWORD", self.external_password)
 
     def apply_exposed_ports(self, c: FlociContainer) -> None:
         enabled = c.env.get("FLOCI_SERVICES_DSQL_ENABLED", str(self.enabled)).lower() == "true"
@@ -2368,6 +2500,17 @@ class EmrConfig:
     yarn_node_vcores: int = 4
     yarn_max_worker_nodes: int = 4
     reconcile_containers_on_startup: bool = True
+    pig_enabled: bool = False
+    pig_urls: tuple[str, ...] = (
+        "https://dlcdn.apache.org/pig/pig-0.18.0/pig-0.18.0.tar.gz",
+        "https://archive.apache.org/dist/pig/pig-0.18.0/pig-0.18.0.tar.gz",
+    )
+    """Download URLs of Apache Pig's binary distribution, tried in order."""
+    pig_sha256: str = "6845adb936a3c3bcc71451765953cae4103e410ba2f6c5a47cc9becade0a434a"
+    trino_enabled: bool = False
+    trino_image: str = "trinodb/trino:%s"
+    """Trino image template; ``%s`` is replaced by the release's Trino version."""
+    trino_memory_mb: int = 2048
 
     def apply_to(self, c: FlociContainer) -> None:
         _env(c, "FLOCI_SERVICES_EMR_ENABLED", self.enabled)
@@ -2399,6 +2542,12 @@ class EmrConfig:
                 "FLOCI_SERVICES_EMR_RECONCILE_CONTAINERS_ON_STARTUP",
                 self.reconcile_containers_on_startup,
             )
+            _env(c, "FLOCI_SERVICES_EMR_PIG_ENABLED", self.pig_enabled)
+            _env(c, "FLOCI_SERVICES_EMR_PIG_URLS", ",".join(self.pig_urls))
+            _env(c, "FLOCI_SERVICES_EMR_PIG_SHA256", self.pig_sha256)
+            _env(c, "FLOCI_SERVICES_EMR_TRINO_ENABLED", self.trino_enabled)
+            _env(c, "FLOCI_SERVICES_EMR_TRINO_IMAGE", self.trino_image)
+            _env(c, "FLOCI_SERVICES_EMR_TRINO_MEMORY_MB", self.trino_memory_mb)
 
 
 @dataclass
@@ -2437,6 +2586,46 @@ class EmrServerlessConfig:
             _env(
                 c,
                 "FLOCI_SERVICES_EMRSERVERLESS_RECONCILE_CONTAINERS_ON_STARTUP",
+                self.reconcile_containers_on_startup,
+            )
+
+
+@dataclass
+class EmrContainersConfig:
+    """EMR on EKS (EMR Containers) configuration matching the Java reference settings."""
+
+    enabled: bool = True
+    job_run_duration_seconds: int = 0
+    runner_mode: str = "immediate"
+    """``immediate`` follows the job run states without running anything; ``docker`` runs each job
+    run in a container (and then needs the Docker socket, which the container mounts on its own)."""
+    docker_network: str | None = None
+    image_template: str | None = None
+    gateway_image_template: str | None = None
+    reconcile_containers_on_startup: bool = True
+
+    def apply_to(self, c: FlociContainer) -> None:
+        _env(c, "FLOCI_SERVICES_EMRCONTAINERS_ENABLED", self.enabled)
+        if self.enabled:
+            _env(
+                c,
+                "FLOCI_SERVICES_EMRCONTAINERS_JOB_RUN_DURATION_SECONDS",
+                self.job_run_duration_seconds,
+            )
+            _env(c, "FLOCI_SERVICES_EMRCONTAINERS_RUNNER_MODE", self.runner_mode)
+            if self.docker_network is not None:
+                _env(c, "FLOCI_SERVICES_EMRCONTAINERS_DOCKER_NETWORK", self.docker_network)
+            if self.image_template is not None:
+                _env(c, "FLOCI_SERVICES_EMRCONTAINERS_IMAGE_TEMPLATE", self.image_template)
+            if self.gateway_image_template is not None:
+                _env(
+                    c,
+                    "FLOCI_SERVICES_EMRCONTAINERS_GATEWAY_IMAGE_TEMPLATE",
+                    self.gateway_image_template,
+                )
+            _env(
+                c,
+                "FLOCI_SERVICES_EMRCONTAINERS_RECONCILE_CONTAINERS_ON_STARTUP",
                 self.reconcile_containers_on_startup,
             )
 

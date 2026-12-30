@@ -68,6 +68,7 @@ from floci.aws.config.services import (
     ElbConfig,
     ElbV2Config,
     EmrConfig,
+    EmrContainersConfig,
     EmrServerlessConfig,
     EventBridgeConfig,
     EventBridgeV2Config,
@@ -172,6 +173,11 @@ def _cedar_spawns(setting: Setting) -> bool:
     return setting("CEDAR_URL") is None
 
 
+def _dsql_spawns(setting: Setting) -> bool:
+    backend = setting("BACKEND")
+    return backend is None or backend.strip().lower() == "docker"
+
+
 DEFAULT_IMAGE = "floci/floci"
 DEFAULT_TAG = "latest"
 
@@ -190,7 +196,7 @@ AWS = CloudDescriptor(
         SocketService("BATCH", spawns=_needs_docker_runner),
         SocketService("CODEARTIFACT"),
         SocketService("DOCDB", mockable=True),
-        SocketService("DSQL", mockable=True),
+        SocketService("DSQL", mockable=True, spawns=_dsql_spawns),
         SocketService("KINESIS_ANALYTICS", mockable=True),
         SocketService("MEMORYDB", mockable=True),
         SocketService("MWAA", mockable=True),
@@ -207,6 +213,8 @@ AWS = CloudDescriptor(
         SocketService("ELASTICACHE"),
         SocketService("EMR", spawns=_needs_docker_runner),
         SocketService("EMRSERVERLESS", spawns=_needs_docker_runner),
+        SocketService("EMRCONTAINERS", spawns=_needs_docker_runner),
+        SocketService("GLUE", spawns=_needs_docker_runner),
         SocketService("LAMBDA"),
         SocketService("MSK", mockable=True),
         SocketService("NEPTUNE"),
@@ -794,6 +802,10 @@ class FlociContainer(FlociBaseContainer):
         return self
 
     def with_emr_serverless_config(self, config: EmrServerlessConfig) -> FlociContainer:
+        self.with_service_config(config)
+        return self
+
+    def with_emr_containers_config(self, config: EmrContainersConfig) -> FlociContainer:
         self.with_service_config(config)
         return self
 
