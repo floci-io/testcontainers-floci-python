@@ -29,6 +29,7 @@ from floci.aws.config import (
     FisConfig,
     GlueConfig,
     IamConfig,
+    LambdaConfig,
     RdsConfig,
     S3Config,
 )
@@ -366,3 +367,10 @@ def test_dsql_socket_only_on_the_docker_backend_unmocked() -> None:
     assert not _only(DsqlConfig(mock=True)).needs_docker_socket()
     assert not _only(DsqlConfig(enabled=False)).needs_docker_socket()
     assert not _only(DsqlConfig(backend=DsqlBackend.EXTERNAL)).needs_docker_socket()
+
+
+def test_lambda_warm_pool_max_total_defaults_to_the_java_bound() -> None:
+    container = FlociContainer().with_service_config(LambdaConfig())
+    assert container.env["FLOCI_SERVICES_LAMBDA_WARM_POOL_MAX_TOTAL"] == "128"
+    container.with_service_config(LambdaConfig(warm_pool_max_total=0))
+    assert container.env["FLOCI_SERVICES_LAMBDA_WARM_POOL_MAX_TOTAL"] == "0"

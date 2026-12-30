@@ -948,7 +948,8 @@ class LambdaConfig:
     async_retry_delay_seconds: int = 60
     honour_architectures: bool = False
     warm_pool_max_per_function: int | None = None
-    warm_pool_max_total: int = 0
+    warm_pool_max_total: int = 128
+    """Idle Lambda containers kept across all functions (Java default 128; ``0`` = unbounded)."""
     docker_flags: str | None = None
     accept_external_layer_arns: bool = False
     reconcile_containers_on_startup: bool = True
