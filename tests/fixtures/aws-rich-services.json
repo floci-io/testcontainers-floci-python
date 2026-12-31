@@ -75,6 +75,10 @@
     "token": "EMR",
     "method": "with_emr_config"
   },
+  "EmrContainersConfig": {
+    "token": "EMRCONTAINERS",
+    "method": "with_emr_containers_config"
+  },
   "EmrServerlessConfig": {
     "token": "EMRSERVERLESS",
     "method": "with_emr_serverless_config"
