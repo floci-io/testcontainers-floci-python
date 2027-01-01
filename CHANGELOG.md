@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.7.0...v0.8.0) (2027-01-01)
+
+
+### Features
+
+* **aws:** add the Floci AWS 2.6.0 settings and EMR Containers ([#69](https://github.com/floci-io/testcontainers-floci-python/issues/69)) ([24fb06e](https://github.com/floci-io/testcontainers-floci-python/commit/24fb06ee3a4f3fe39729c5f857c0d4c8af562e47))
+
 ## [0.7.0](https://github.com/floci-io/testcontainers-floci-python/compare/v0.6.0...v0.7.0) (2026-12-29)
 
 
